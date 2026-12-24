@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Escape City Drift • Preview checks</title>
+<style>body{margin:10px;background:#161329;color:#ddedff;font:16px system-ui}button{margin:3px;padding:10px;border-radius:5px;border:0;background:#6558a0;color:white;font:bold 15px system-ui}iframe{border:none;display:block;margin:8px 0}output{color:#71ffed}label{margin-left:1em}</style>
+<button data-size="800,450">800 × 450</button><button data-size="907,510">907 × 510</button><button data-size="390,844">390 × 844</button><button data-size="844,390">844 × 390</button>
+<label><input type="checkbox"> Touch layout</label> <output></output>
+<iframe title="Test frame" src="crazygames.html" width="800" height="450" allow="autoplay"></iframe>
+<script>
+const frame=document.querySelector('iframe'),toggle=document.querySelector('input'),report=document.querySelector('output');
+const started=performance.now();
+let elapsed;
+for(const b of document.querySelectorAll('button'))b.onclick=()=>{[frame.width,frame.height]=b.dataset.size.split(',')};
+toggle.onchange=()=>frame.contentDocument.body.classList.toggle('touch',toggle.checked);
+setInterval(()=>{
+ const doc=frame.contentDocument;
+ if(!doc||!doc.querySelector('#home')||!frame.contentWindow.cityReady)return;
+ if(!elapsed)elapsed=Math.round(performance.now()-started);
+ const tiny=[...doc.querySelectorAll('body *')].filter(el=>el.getBoundingClientRect().height&&!el.closest('[inert]')&&[...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())&&parseFloat(doc.defaultView.getComputedStyle(el).fontSize)<11);
+ report.value=elapsed+' ms to menu · '+(tiny.length?'Small text: '+tiny.map(el=>el.innerText?.slice(0,18)).join(', '):'No visible DOM text below 11 px');
+},200);
+</script></html>

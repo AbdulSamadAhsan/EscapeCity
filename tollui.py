@@ -1,0 +1,22 @@
+from browser import *
+for w,h,m in [(390,844,87),(1280,720,0)]:
+ t=new(w,h);t.set_default_timeout(16000)
+ t.route('**/game.js*',lambda r:r.fulfill(content_type='application/javascript',body=open('web/game.js').read().replace("window.cityReady=true","window.cityReady=true;window.current=()=>g")))
+ t.evaluate("m=>localStorage.setItem('escape-city.save.1',JSON.stringify({money:m,settings:{timeOfDay:'night'}}))",m)
+ t.reload();t.wait_for_function('window.cityReady');click(t,'roam')
+ t.evaluate("""()=>{const g=current();Object.assign(g,{x:352,z:-4,yaw:Math.PI/2,cam:Math.PI/2,speed:0});g.life.people=[];g.life.cars=[];g.life.parked=[]}""")
+ t.wait_for_function('current().tollGate!=null')
+ click(t,'hail');t.wait_for_function('current().tollGate.checking')
+ if m:
+  click(t,'hail');assert t.evaluate('current().windowOpen')
+ t.evaluate("current().tollGate.wait=12")
+ t.wait_for_function('document.querySelector("#coach").classList.contains("passScan")')
+ t.screenshot(path='scan'+str(w)+'.jpg')
+ t.evaluate("current().tollGate.wait=59.97")
+ t.wait_for_function('current().tollGate.open===1')
+ click(t,'pause');click(t,'city-menu');click(t,'city-toll')
+ print(w,t.locator('#panel').inner_text())
+ t.screenshot(path='receipt'+str(w)+'.jpg')
+ assert t.evaluate("JSON.parse(localStorage['escape-city.save.1']).lastToll.balance")==max(0,m-5)
+ click(t,'resume');t.close()
+b.close()
