@@ -1,4 +1,4 @@
-# Escape City Drift 2.4.18
+# Escape City Drift 2.4.19
 
 Run `python -m http.server 8000 --directory web` from this folder, then open http://localhost:8000/ to play. The production game is available at [Escape City Drift](https://escape-city-drift.vercel.app/). APKs, download archives and hosting configuration are managed separately. Use the live site for Android downloads.
 
@@ -13,3 +13,7 @@ Free Roam has Realistic Police Mode on unless disabled by the player. Enable Fue
 Run node QA/regression.cjs fuel17 taxi16 blocked police15 toll16 signal highway2410 and python fuelui.py for the mobile check. The browser test adjusts fuel and timing in a local test page.
 
 At any of the six highway entrances, stop and show a pass. Press F again or tap Lower window during the first ten seconds to open the window optionally. Keep the vehicle stopped for the full 60 seconds. Pause → City services → Latest toll receipt shows the most recent payment or free pass. Only the most recent receipt is saved. Run node QA/regression.cjs plaza18 toll16 toll2410 for the three automated toll suites. The Playwright smoke test python tollui.py accelerates inspection time in a local browser tab. The simulation tests cover the full duration.
+
+Enable Fuel in Free Roam settings. At East Point Fuel or West End Fuel stop beside the pump and follow the existing engine and gear requirements. Open Fuel station and choose Call attendant. The animated service panel pauses driving, uses the existing window switch, and offers a free fill and paid quantity options when affordable. The transaction commits only after dispensing finishes. Run python staffui.py to exercise the flow in Chromium with Playwright.
+
+The web release grants 100,000,000,000,000 credits once per save on load. Run python grantui.py with Playwright and Chromium to check fresh and existing saves, reloads and purchases.
