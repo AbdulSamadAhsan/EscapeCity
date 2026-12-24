@@ -2,7 +2,7 @@ from browser import *
 for w,h,m in [(390,844,87),(1280,720,0)]:
  t=new(w,h);t.set_default_timeout(16000)
  t.route('**/game.js*',lambda r:r.fulfill(content_type='application/javascript',body=open('web/game.js').read().replace("window.cityReady=true","window.cityReady=true;window.current=()=>g")))
- t.evaluate("m=>localStorage.setItem('escape-city.save.1',JSON.stringify({money:m,settings:{timeOfDay:'night'}}))",m)
+ t.evaluate("m=>localStorage.setItem('escape-city.save.1',JSON.stringify({money:m,creditGrant2419:true,settings:{timeOfDay:'night'}}))",m)
  t.reload();t.wait_for_function('window.cityReady');click(t,'roam')
  t.evaluate("""()=>{const g=current();Object.assign(g,{x:352,z:-4,yaw:Math.PI/2,cam:Math.PI/2,speed:0});g.life.people=[];g.life.cars=[];g.life.parked=[]}""")
  t.wait_for_function('current().tollGate!=null')

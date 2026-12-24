@@ -71,3 +71,19 @@
 #panel .rideActions>*{flex:1;min-width:0;margin:0}
 .earn:disabled{opacity:.63;cursor:default}
 #home .options .earn:disabled{font-size:clamp(10px,1.2vw,15px)}
+
+#forecourt{display:block;width:100%;max-height:27vh;margin:8px auto 14px;border-radius:12px;overflow:hidden}
+#panel:has(#forecourt) h2{font-size:clamp(26px,5vh,46px)}
+#counter19 #quantity19{background:#161432;border:1px solid #b6acf4;border-radius:8px;padding:6px;color:white;font:inherit;width:6em}
+#counter19 progress{width:92%;accent-color:#78f5df}
+#panel #counter19 .choices button{font-size:clamp(14px,3.9vw,21px);min-width:0;padding:2px}
+#pane19{transition:opacity .5s}
+@media(prefers-reduced-motion:reduce){#pane19{transition:none}}
+
+#home .wallet #total{font-size:clamp(10px,2.65vw,18px);white-space:normal;overflow-wrap:anywhere;max-width:11em;line-height:1.1}
+#panel .stats b{overflow-wrap:anywhere}
+@media(max-width:390px){
+ #home .wallet #total{max-width:min(11em,calc(100vw - 238px))}
+ #home .wallet{padding-left:3px;gap:3px}
+ #panel .tag{font-size:14px}
+}

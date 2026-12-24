@@ -512,6 +512,13 @@ globalThis.Trips=(()=>{
   for(const p of station){
    const fuel=p.service==='fuel';
    if(range(p)>180**2||fuel&&!g.settings?.fuel&&p!==t.goal)continue;
+   if(fuel&&g.settings.fuel&&range(p)<35**2){
+    const x=p.x+(p.x>0?2.48:-2.48),z=p.z;
+    if(!insideVehicle(g,x,z,.4)&&!g.life.occupied(x,z,.4)){
+     const worker={x,z,yaw:Math.atan2(g.x-x,g.z-z),tint:2,traffic:true,idle:true,stride:0};
+     add(worker,batch.human(worker,true,range(p)<15**2&&!g.stopped));
+    }
+   }
    add({yaw:0,...p},batch.mesh('service-'+p.service,box=>{
     const accent=fuel?0xff7650:teal;
     for(const end of [-1,1]){
@@ -633,6 +640,7 @@ globalThis.Trips=(()=>{
    for(const n of [-1,1])c.fillRect(s.x-4.1,s.z+n*2.5-.52,1.15,1.04);
    c.restore();
    if(t.goal!==s)tag(s,fuel?'FUEL':'GARAGE',color,-30);
+   if(fuel&&g.settings.fuel&&dist(s,g)<15&&!g.stopped)tag(s,'STOP · PUMP','#ffe386',26);
   }
   const p=t.goal;
   if(p){

@@ -11,7 +11,7 @@ def ready():
  t.wait_for_function('window.cityReady && !document.querySelector(".earn").disabled')
 ready()
 for end in ["testAd.adDismissed();testAd.adBreakDone({breakStatus:'dismissed'})","testAd.adBreakDone({breakStatus:'noAdPreloaded'})"]:
- click(t,'earn');t.evaluate(end);assert balance()==0
+ click(t,'earn');t.evaluate(end);assert balance()-100000000000000==0
  t.reload();ready()
 print('PASS skip and no fill')
 for i in range(5):
@@ -19,10 +19,10 @@ for i in range(5):
  click(t,'earn')
  t.evaluate("testAd.adViewed();testAd.adBreakDone({breakStatus:'viewed'});testAd.adBreakDone({breakStatus:'viewed'})")
  print('balance',balance())
- assert balance()==10*(i+1)
+ assert balance()-100000000000000==10*(i+1)
 assert t.locator('#cabDock .earn').is_disabled()
 assert not t.locator('#race').evaluate('e=>e.inert')
 t.reload();t.wait_for_function('window.cityReady')
-assert t.locator('#home .earn').is_disabled() and balance()==50
+assert t.locator('#home .earn').is_disabled() and balance()-100000000000000==50
 print('PASS daily cap, reload, resume')
 b.close()

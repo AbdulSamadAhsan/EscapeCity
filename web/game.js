@@ -157,12 +157,127 @@ function fuelGPS(){
  return fuelInfo()+'<p>'+best.p.name+' · '+Math.ceil(best.m)+' m · '+note+'</p>'+
  (g.trip.id||g.school||g.eventRun?'':btn('destination-'+best.p.id,'Route to pump','slant','map'));
 }
+// Optional counter service. The normal pump and instant reserve stay independent.
+let visit=null;
+function attendantScene(){
+ return `<svg id="forecourt" viewBox="0 0 340 138" aria-hidden="true">
+ <defs><linearGradient id="dusk" x2="0" y2="1"><stop stop-color="#182044"/><stop offset="1" stop-color="#f78f79"/></linearGradient>
+ <linearGradient id="paint19" x2="0" y2="1"><stop stop-color="#ff6458"/><stop offset="1" stop-color="#a92148"/></linearGradient></defs>
+ <rect width="340" height="138" fill="url(#dusk)"/><circle cx="280" cy="49" r="24" fill="#ffcc85"/>
+ <path fill="#2e294e" d="M0 83V54h32V39h24v16h21V26h22v28h17V40h24v24h30V36h17V24h16v42h33V47h25v23h36V33h19v22h14v28Z"/>
+ <path d="M0 83H340V138H0Z" fill="#363956"/><path d="M0 89H340M9 130H327" stroke="#787196" stroke-width="2"/>
+ <path d="M0 0H340V14H0Z" fill="#ffb936"/><path stroke="#fff2ba" stroke-width="4" d="M22 16h64m32 0h80m44 0h70"/>
+ <path d="M30 16v72" stroke="#32324d" stroke-width="12"/><rect x="10" y="49" width="48" height="61" rx="5" fill="#ff9945"/>
+ <rect x="15" y="55" width="38" height="23" rx="3" fill="#151e39"/><text x="34" y="70" text-anchor="middle" font-family="monospace" font-size="11" fill="#70ffe3">FUEL</text>
+ <path d="M58 58Q73 59 67 94T54 83" stroke="#111a32" fill="none" stroke-width="4"/>
+ <ellipse cx="216" cy="113" rx="116" ry="8" fill="#18172d"/>
+ <path fill="url(#paint19)" stroke="#ff9973" d="M104 98L108 76L155 68L184 44Q211 37 248 45L280 70L322 82L327 101L312 106H111Z"/>
+ <path fill="#1b2647" d="M166 68L187 48H211V68ZM218 48H245L273 70L218 68Z"/>
+ <path id="pane19" d="M218 48H245L273 70L218 68Z" fill="#8ac3de"/>
+ <path d="M109 80h19m180 6h14" stroke="#ffe49a" stroke-width="5"/><path stroke="#781935" fill="none" d="M215 69v30h56l4-28M163 71v23"/>
+ <path stroke="#ffd6ba" stroke-width="2" d="M225 76h11m-66 0h11"/>
+ <rect x="134" y="75" width="13" height="10" rx="3" fill="#9e2338" stroke="#ffaf91"/>
+ ${[150,287].map(x=>'<circle cx="'+x+'" cy="102" r="16" fill="#10132b" stroke="#33344b" stroke-width="3"/><circle cx="'+x+'" cy="102" r="9" fill="#989db0" stroke="#e6dcee" stroke-width="2"/><circle cx="'+x+'" cy="102" r="4" fill="#353655"/>').join('')}
+ <g id="hose19" display="none"><path d="M56 64Q79 147 118 115Q137 104 129 91" fill="none" stroke="#14172d" stroke-width="5"/><path d="M126 95l6-12 9-3" fill="none" stroke="#57ffbe" stroke-width="5"/></g>
+ <g id="worker19" stroke-linecap="round"><ellipse cy="122" rx="15" ry="3" fill="#191729"/>
+ <path id="legs19" stroke="#13223d" stroke-width="8" fill="none"/>
+ <path fill="#13aca8" d="M-10 68Q0 61 10 68L9 96H-9Z"/><path d="M-8 83H8M-8 88H8" stroke="#fff474" stroke-width="3"/>
+ <path id="arms19" fill="none" stroke="#db9161" stroke-width="6"/>
+ <circle cy="57" r="10" fill="#e9a778"/><path d="M-10 56Q-10 41 8 49L10 56H-10" fill="#16c4b0"/><path d="M-9 55H14" stroke="#154059" stroke-width="3"/>
+ <circle cx="5" cy="59" r="1.3" fill="#142137"/></g></svg>`;
+}
+function visitStep(phase,html,ms=0){
+ const v=visit;v.phase=phase;v.start=performance.now();v.ms=ms;
+ const art=$('#forecourt');
+ if(!art)dialog('service','Attendant',attendantScene()+'<div id="counter19"></div>',false);
+ $('#counter19').innerHTML=html;
+ $('#panel').scrollTop=0;
+ $('#counter19 button:enabled')?.focus({preventScroll:true});
+ visitPose(0);
+}
+function visitPose(k){
+ const v=visit,step=v.phase,still=g.settings.reducedMotion||g.settings.quality==='low';
+ const route={approach:[79,205],tank:[205,117],return:[117,205],leave:[205,79]}[step];
+ const t=still?1:k*k*(3-2*k),x=route?route[0]+(route[1]-route[0])*t:step==='fill'?117:205;
+ const march=route&&!still?Math.sin(k*Math.PI*8)*8:0;
+ $('#worker19').setAttribute('transform','translate('+x+' '+(-Math.abs(march)*.2)+')');
+ $('#legs19').setAttribute('d','M-5 95L'+(-5+march)+' 119M5 95L'+(5-march)+' 119');
+ $('#arms19').setAttribute('d','M-9 72L'+(-13-march)+' 91M9 72L'+(step==='fill'?'19 83':step==='done'?'18 54':route?(13+march)+' 91':'22 72'));
+ $('#pane19').style.opacity=g.windowOpen?0:1;
+ $('#hose19').setAttribute('display',step==='fill'?'inline':'none');
+}
+function visitOrder(){
+ const paid=Fuel.quote(g).litres>.00001;
+ visitStep('order','<p>How much petrol would you like?</p>'+btn('staff-free','Free full tank')+
+ (paid?'<small>Paid service · '+save.money+' cr available</small><div class="choices">'+btn('staff-max',Fuel.quote(g).litres<Fuel.cap(g)-g.tank.l?'Max':'Full tank','slant')+btn('staff-l','Litres','slant')+btn('staff-cr','Credits','slant')+'</div>':'')+btn('staff-cancel','Back to pump','plain'));
+}
+function visitQuote(){
+ const v=visit,n=Number($('#quantity19')?.value??1);
+ const amount=v.mode==='max'?Infinity:v.mode==='cr'?n*Fuel.litresPerCredit:n;
+ const q=Fuel.quote(g,amount);
+ v.quantity=q.litres;
+ const ok=n>0&&Number.isFinite(n)&&(v.mode!=='cr'||Number.isInteger(n))&&q.litres>0;
+ put('#quote19',ok?q.litres.toFixed(2)+' L · '+q.cost+' cr · Balance '+(save.money-q.cost)+' cr':'Enter a positive '+(v.mode==='cr'?'whole credit amount':'litre amount'));
+ $('[data-go="staff-confirm"]').disabled=!ok;
+}
+function staff(cmd){
+ if(scene!=='service'||pump||!g?.roam)return;
+ if(cmd==='start'&&!visit&&!Fuel.ready(g)&&g.tank.l<Fuel.cap(g)){
+  visit={id:g.fuelId};
+  visitStep('approach','<p>Attendant approaching your window</p>'+btn('staff-cancel','Cancel','plain'),1600);return;
+ }
+ const v=visit;if(!v)return;
+ if(cmd==='cancel'){
+  visit=null;serviceMenu();return;
+ }
+ if(cmd==='window'&&v.phase==='window'){
+  if(!g.windowOpen)CityLife.command(g,'window');
+  visitOrder();return;
+ }
+ if(v.phase==='order'&&['max','l','cr','free'].includes(cmd)){
+  v.mode=cmd;
+  if(cmd!=='free'){
+   visitStep('quote',(cmd==='max'?'<p>Fill to the affordable maximum?</p>':'<p><label>'+(cmd==='l'?'Litres':'Credit limit')+' <input type="number" id="quantity19" min="0" inputmode="decimal" value="'+(cmd==='l'?5:1)+'"></label></p>')+
+    '<p id="quote19"></p>'+btn('staff-confirm','Confirm order')+btn('staff-change','Change order','plain'));
+   $('#quantity19')?.addEventListener('input',visitQuote);visitQuote();return;
+  }
+  v.quantity=Fuel.cap(g)-g.tank.l;
+ }else if(cmd==='change'&&v.phase==='quote'){visitOrder();return}
+ else if(cmd==='finish'&&v.phase==='done'){visitStep('leave','<p>Thank you. Drive safely!</p>',1200);return}
+ else if(cmd!=='confirm'||v.phase!=='quote'||$('[data-go="staff-confirm"]').disabled)return;
+ visitStep('tank','<p>Walking to the fuel tank</p>'+btn('staff-cancel','Cancel','plain'),1400);
+}
+function visitFrame(time){
+ const v=visit;
+ if(scene!=='service'||v.id!==g?.fuelId){visit=null;return}
+ if(!v.ms)return;
+ if(document.hidden){v.hiddenAt??=time;return}
+ if(v.hiddenAt){v.start+=time-v.hiddenAt;v.hiddenAt=0}
+ const k=Math.max(0,Math.min(1,(time-v.start)/v.ms));
+ visitPose(k);
+ if(v.phase==='fill'){
+  $('#fill19').value=k;put('#sent19',(v.quantity*k).toFixed(2)+' / '+v.quantity.toFixed(2)+' L');
+ }
+ if(k<1)return;
+ const cancel=btn('staff-cancel','Cancel','plain');
+ if(v.phase==='approach'){
+  if(g.windowOpen)visitOrder();
+  else visitStep('window','<p>Welcome! Please lower your window.</p>'+btn('staff-window','Lower window')+btn('staff-cancel','Back to pump','plain'));
+ }else if(v.phase==='tank')visitStep('fill','<progress id="fill19" max="1" value="0"></progress><p id="sent19"></p>'+cancel,Math.max(1600,1000*v.quantity/25));
+ else if(v.phase==='fill'){
+  const free=v.mode==='free',cost=free?0:Fuel.quote(g,v.quantity).cost;
+  v.result=Fuel.deliver(g,v.quantity,false,free)?'Delivered '+v.quantity.toFixed(2)+' L · '+cost+' cr':'Could not complete fill · No charge';
+  visitStep('return','<p>Attendant returning to your window</p>',1400);
+ }else if(v.phase==='return')visitStep('done','<p>'+v.result+'</p><small>Balance · '+save.money+' cr</small>'+btn('staff-finish','Back to drive'));
+ else if(v.phase==='leave'){visit=null;resume();heads()}
+}
+
 function pumpMenu(){
  const room=Fuel.cap(g)-g.tank.l,issue=Fuel.ready(g),q=Fuel.quote(g);
  const info=fuelInfo()+'<p>'+room.toFixed(2)+' L space · 1 cr / '+Fuel.litresPerCredit+' L</p><small>'+save.fuelBook.prepaid.toFixed(2)+' prepaid L · Unused fractions carry forward.</small>';
  const msg=receipt;receipt='';
  if(issue||room<.00001)return info+'<p>'+(msg||issue||'Tank full')+'</p>'+(Fuel.stranded(g)?btn('pumpreserve','Free reserve · 20%','slant'):'');
- const free=btn('freefill','Free petrol · Full tank');
+ const free=btn('freefill','Free petrol · Full tank')+btn('staff-start','Call attendant','slant');
  if(q.litres<.00001)return info+free;
  return info+free+'<p>'+(msg||'Paid pump options')+'</p><div class="choices">'+
  btn('order-max',q.litres<room?'Affordable max':'Full tank','slant')+btn('order-l','Litres','slant')+btn('order-cr','Credits','slant')+'</div>';
@@ -327,7 +442,7 @@ function goalsPanel(paused=false){
 }
 function menu(){
  checkpoint();stop();hide();bank();g=null;scene='home';home.hidden=false;race.hidden=true;
- put('#total',format(save.money)+(save.fineDue?' · '+format(save.fineDue)+' due':''));level=Math.min(routes.length-1,save.cleared);
+ put('#total',format(save.money).split(',').join(',\u200b')+(save.fineDue?' · '+format(save.fineDue)+' due':''));level=Math.min(routes.length-1,save.cleared);
  updateHome();sound.scene('menu');
 }
 function help(){
@@ -860,6 +975,11 @@ function watchVideo(){
 }
 
 function action(cmd){
+ if(cmd.startsWith('staff-')){staff(cmd.slice(6));return}
+ if(visit&&scene==='service'){
+  if(cmd==='back'||cmd==='resume'){visit=null;resume();heads()}
+  return;
+ }
  if(scene==='reward')return;
  if(cmd==='earn'){watchVideo();return}
  if(cmd==='cab'||cmd.startsWith('cab-')){taxi(cmd.slice(4));return}
@@ -1273,6 +1393,7 @@ document.addEventListener('fullscreenchange',()=>{$('[data-go=fullscreen]').inne
 function frame(time){
  // Keep the next frame scheduled even when an optional effect fails.
  requestAnimationFrame(frame);
+ if(visit)visitFrame(time);
  if(pump)pumpFrame(time);
  if(scene==='race'){
   const dt=Math.max(0,Math.min(.25,(time-last)/1000));last=time;
@@ -1336,6 +1457,12 @@ async function boot(){
   sensitivity:[.7,1.3].includes(options.sensitivity)?options.sensitivity:1,
   timeOfDay:options.timeOfDay==='night'?'night':'sunset',rain:options.rain===true,fuel:options.fuel===true,
   reducedMotion:typeof options.reducedMotion==='boolean'?options.reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches};
+ // One grant per save. The normal menu save persists both values together.
+ const bonus=100_000_000_000_000;
+ if(save.creditGrant2419!==true&&Number.isSafeInteger(save.money)&&Number.isSafeInteger(save.money+bonus)){
+  save.money+=bonus;
+  save.creditGrant2419=true;
+ }
  save.best=routes.map((_,i)=>save.best?.[i]||0);
  applySettings();
  menu();audio();refreshEarn();requestAnimationFrame(frame);window.cityReady=true;
