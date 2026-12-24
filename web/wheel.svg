@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
+<defs>
+ <linearGradient id="steel" x2=".23" y2="1"><stop stop-color="#fbfdff"/><stop offset=".22" stop-color="#7d8699"/><stop offset=".44" stop-color="#343b49"/><stop offset=".68" stop-color="#e0e7f1"/><stop offset=".87" stop-color="#676c7a"/><stop offset="1" stop-color="#d2dceb"/></linearGradient>
+ <radialGradient id="hide"><stop offset=".76" stop-color="#050611"/><stop offset=".82" stop-color="#222538"/><stop offset=".91" stop-color="#464858"/><stop offset=".96" stop-color="#242633"/><stop offset="1" stop-color="#090a14"/></radialGradient>
+ <radialGradient id="hub" cx=".4" cy=".15" r=".88"><stop stop-color="#484c60"/><stop offset="1" stop-color="#0a0915"/></radialGradient>
+ <pattern id="grain" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="3" cy="3" r="1.4" fill="#080815"/><path d="M2 5h2" stroke="#ffffff38"/></pattern>
+</defs>
+<path d="M24 123L120 114Q150 109 180 114L276 123V166L204 179Q176 188 169 282H131Q124 188 96 179L24 166Z" fill="url(#steel)" stroke="#090815" stroke-width="7"/>
+<path d="M23 128L109 123L114 172L24 155ZM277 128L191 123L186 172L276 155ZM136 183H164L157 270H143Z" fill="url(#hub)"/>
+<path d="M51 141L85 140M249 141L215 140" stroke="#62ffed" stroke-width="4"/>
+<circle cx="150" cy="150" r="129" stroke="#090914" stroke-width="41" fill="none"/>
+<path fill="url(#hide)" fill-rule="evenodd" d="M150 3a147 147 0 1 1 0 294a147 147 0 1 1 0-294M150 39a111 111 0 1 0 0 222a111 111 0 1 0 0-222"/>
+<g fill="none"><circle cx="150" cy="150" r="129" stroke="url(#grain)" stroke-width="31"/><circle cx="150" cy="150" r="116" stroke="#b4bccb" stroke-width="2" stroke-dasharray="5 4"/><circle cx="150" cy="150" r="146" stroke="url(#steel)" stroke-width="2"/></g>
+<path d="M139 3H161L158 40H142Z" fill="#ffcf13"/>
+<circle cx="150" cy="150" r="57" fill="#090c19"/><circle cx="150" cy="150" r="52" fill="url(#hub)" stroke="url(#steel)" stroke-width="5"/>
+<circle cx="150" cy="150" r="34" fill="#190d3a" stroke="#717889" stroke-width="2"/>
+<path transform="translate(124 123) scale(.85)" d="M14 12h43l-3 11H25l-1 4h23l-3 10H21l-1 5h30l-3 11H4z" fill="#ffcf13"/>
+</svg>
