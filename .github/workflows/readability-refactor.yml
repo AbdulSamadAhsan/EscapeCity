@@ -1,0 +1,43 @@
+name: Apply beginner-readable formatting
+
+on:
+  push:
+    branches:
+      - refactor/beginner-readable-game-2026-12-27
+
+permissions:
+  contents: write
+
+jobs:
+  format-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the requested branch
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install development-only formatter and parser
+        run: npm install --ignore-scripts --no-audit --no-fund
+      - name: Add beginner comments
+        run: node tools/annotate-source.cjs
+      - name: Format all 36 JavaScript modules
+        run: npm run format
+      - name: Confirm no JavaScript behavior was altered
+        run: npm run ast:check
+      - name: Run regression tests
+        run: npm test
+      - name: Commit the tested source readability changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add web/ package-lock.json
+          if git diff --cached --quiet; then
+            echo "No formatting changes."
+          else
+            git commit -m "Format game modules for beginners without changing gameplay"
+            git push origin HEAD:refactor/beginner-readable-game-2026-12-27
+          fi

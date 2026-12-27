@@ -38,7 +38,11 @@ function adapter(db,portal=false,SDK){
  local.setItem(key,JSON.stringify(old));
  let h=adapter(local).host;await h.ready;
  const save=h.load();assert.deepEqual(JSON.parse(JSON.stringify(save)),old);
- const gameInit=source.slice(source.indexOf(' const previous=host.load()'),source.indexOf(' applySettings();\n menu();audio()'));
+ // Extract boot's profile migration independently of whitespace/Prettier formatting.
+ const initStart=source.search(/const previous\s*=\s*host\.load\(\)/);
+ const initEnd=source.indexOf('applySettings();',initStart);
+ assert(initStart>=0&&initEnd>initStart,'Could not locate startup migration');
+ const gameInit=source.slice(initStart,initEnd);
  function migrate(host){
   const read=x=>x??{},ctx={host,matchMedia:()=>({matches:false}),routes:Chase.routes,VehicleRealism:{read},CityIndicators:{read},Transmission:{read},CityWheel:{read}};
   vm.runInNewContext(gameInit,ctx);return ctx.save;
