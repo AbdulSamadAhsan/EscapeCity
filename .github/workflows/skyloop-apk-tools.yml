@@ -1,0 +1,37 @@
+name: Export APK signing utilities
+on:
+  push:
+    branches:
+      - build/skyloop-fix-apk-2026-12-27
+    paths:
+      - .github/workflows/skyloop-apk-tools.yml
+permissions:
+  contents: read
+jobs:
+  tools:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Install open-source Android signing tools
+        run: |
+          sudo apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq apksigner zipalign
+          mkdir -p tools
+          cp /usr/bin/zipalign tools/zipalign
+          if [ -f "$ANDROID_HOME/build-tools/35.0.0/lib/apksigner.jar" ]; then
+            cp "$ANDROID_HOME/build-tools/35.0.0/lib/apksigner.jar" tools/apksigner.jar
+          else
+            jar="$(find "$ANDROID_HOME/build-tools" /usr/share/java -iname 'apksigner.jar' -o -iname 'apksig.jar' 2>/dev/null | head -n 1)"
+            test -n "$jar"
+            cp "$jar" tools/apksigner.jar
+          fi
+          chmod +x tools/zipalign
+          java -jar tools/apksigner.jar --version
+          tools/zipalign -h >/dev/null 2>&1 || true
+          ls -lh tools/
+      - name: Transfer tools as short-lived workflow artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: skyloop-apk-signing-utilities
+          path: tools/
+          retention-days: 1
