@@ -1,0 +1,51 @@
+name: Export Current 360 Walking Camera Assets
+on:
+  push:
+    branches:
+      - build/skyloop-fix-apk-2026-12-27
+    paths:
+      - .github/workflows/export-walking-camera-assets-20434.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Retrieve current deployed public game assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p current-game
+          for f in index.html game.js roam.js; do
+            curl --fail --location --silent --show-error --retry 4 --max-time 90 \
+              "https://escape-city-drift.vercel.app/${f}" -o "current-game/${f}"
+          done
+          node --check current-game/game.js
+          node --check current-game/roam.js
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('current-game')
+          html=(p/'index.html').read_text()
+          game=(p/'game.js').read_text()
+          roam=(p/'roam.js').read_text()
+          assert 'id="walkOrbitSwitch"' in html
+          assert 'id="orbitSwitch"' in html
+          assert "visibility(walkOrbit,!(g.driver==='out'&&canOrbit()))" in game
+          assert "walkingPlayer.cam+=delta" in roam
+          assert "add(avatar,this.human(avatar,true))" in roam
+          assert "if(g.orbitMode&&g.seated)add(g,this.auto(g,true))" in roam
+          assert "curbX===126&&curbZ===-261?195:curbX" in roam
+          assert len(game)>100000 and len(roam)>250000
+          print('Current live Free Roam camera assets verified')
+          PY
+          sha256sum current-game/* > current-game.sha256
+      - name: Export temporary game-source archive
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: latest-walking-camera-game-assets-20434
+          path: |
+            current-game/
+            current-game.sha256
+          retention-days: 1
