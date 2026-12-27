@@ -1,0 +1,27 @@
+name: Export Skyloop game APK for original signing
+on:
+  push:
+    branches:
+      - build/skyloop-fix-apk-2026-12-27
+    paths:
+      - .github/workflows/skyloop-apk-export.yml
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Fetch verified game bundle for re-signing
+        run: |
+          curl --fail --location --retry 4 --silent --show-error \
+            'https://github.com/AbdulSamadAhsan/EscapeCity/releases/download/skyloop-fix-20433-test/Escape-City-Drift-2.4.24-Skyloop-Fix-20433-Side-by-Side.apk' \
+            --output skyloop-game.apk
+          test "$(wc -c < skyloop-game.apk)" -gt 7000000
+          unzip -tq skyloop-game.apk
+      - name: Export as short-lived private workflow artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: skyloop-game-for-original-signing
+          path: skyloop-game.apk
+          retention-days: 1
