@@ -1,0 +1,55 @@
+name: Publish Original Escape City Drift 20434 APK
+on:
+  push:
+    branches:
+      - build/skyloop-fix-apk-2026-12-27
+    paths:
+      - .github/workflows/publish-original-20434.yml
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Download exact original-signed APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 4 --silent --show-error --max-time 180 --output 'Escape-City-Drift-2.4.24-20434-Original-360-Camera.apk' 'https://sdmntprindiasocentral.oaiusercontent.com/files/00000000-6124-9211-ba6e-74ab90b5e376/raw?se=2026-12-27T15%3A43%3A18Z&sp=r&sv=2026-06-06&sr=b&scid=21f55098-ab46-5bd9-8d8f-e0e2da054bb2&skoid=27fbae2c-124f-4566-a0d8-1b07a5a41c53&sktid=a48cca56-e6da-484e-a814-9c849652bcb3&skt=2026-12-27T09%3A42%3A23Z&ske=2026-12-28T09%3A42%3A23Z&sks=b&skv=2026-06-06&sig=7fs0oeDspgd3TZ2b3sx2YgCLL08YkxC%2B/1qZTWJD%2B3k%3D'
+          echo '36fc6d79a863d6f7ae0a06503bf9c22e84076007bb893bb126b9e53f932de1a2  Escape-City-Drift-2.4.24-20434-Original-360-Camera.apk' | sha256sum -c -
+          python3 - <<'PY'
+          import zipfile
+          p='Escape-City-Drift-2.4.24-20434-Original-360-Camera.apk'
+          with zipfile.ZipFile(p) as f:
+              names=f.namelist()
+              assert f.testzip() is None
+              assert 'AndroidManifest.xml' in names
+              assert 'assets/www/rail-network.js' in names
+              assert 'assets/www/trips.js' in names
+              assert 'assets/www/roam.js' in names
+              assert 'assets/www/game.js' in names
+              assert b'walkingPlayer.cam+=delta' in f.read('assets/www/roam.js')
+              assert b'walkOrbitSwitch' in f.read('assets/www/index.html')
+              assert b'curbX===126&&curbZ===-261?195:curbX' in f.read('assets/www/roam.js')
+              print('Verified current walking camera, flyover fix, railway and GPS')
+          PY
+      - name: Verify original package, version and signing
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq apksigner aapt
+          aapt dump badging 'Escape-City-Drift-2.4.24-20434-Original-360-Camera.apk' | grep -F "package: name='com.abdulsamadahsan.escapecity' versionCode='20434'"
+          apksigner verify --verbose 'Escape-City-Drift-2.4.24-20434-Original-360-Camera.apk'
+      - name: Publish verified original APK as GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh release create escape-city-drift-20434-original-360 \
+            'Escape-City-Drift-2.4.24-20434-Original-360-Camera.apk' --repo "${GITHUB_REPOSITORY}" --target "${GITHUB_SHA}" \
+            --title 'Escape City Drift 2.4.24 Build 20434 — Original APK (360° Walking Camera)' \
+            --notes 'Original-signed Android APK, package com.abdulsamadahsan.escapecity, versionCode 20434. Install as an in-place update over existing original builds signed by the matching certificate. Includes 360° camera both on foot and in cars, corrected Skyloop Flyover, GPS, railway and highway features. Preserve saves by not uninstalling. APK signed locally before publication; original signing key was not uploaded.' \
+            --prerelease
