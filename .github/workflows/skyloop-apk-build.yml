@@ -1,0 +1,38 @@
+name: Build Skyloop Android test APK
+on:
+  push:
+    branches:
+      - build/skyloop-fix-apk-2026-12-27
+    paths:
+      - .github/workflows/skyloop-apk-build.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Checkout isolated APK branch
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Install Android build and signing tools
+        run: |
+          sudo apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq apktool apksigner zipalign aapt
+      - name: Build updated web assets into test APK
+        run: |
+          mkdir -p dist
+          bash tools/build-skyloop-apk.sh
+      - name: Publish side-by-side test APK as prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create skyloop-fix-20433-test \
+            dist/Escape-City-Drift-2.4.24-Skyloop-Fix-20433-Side-by-Side.apk \
+            --repo "${GITHUB_REPOSITORY}" \
+            --target "${GITHUB_SHA}" \
+            --title "Escape City Drift 2.4.24 Skyloop Flyover Fix (Android test)" \
+            --notes "Offline Android side-by-side test build (versionCode 20433). Includes the East Point Skyloop flyover collision and parked-car fixes, city GPS routing, railway, and highway traffic improvements. The existing native app code is preserved. This build uses a different test signing certificate and app ID, so it installs separately; it is not a Play Store update and does not modify or replace previously signed APKs." \
+            --prerelease
