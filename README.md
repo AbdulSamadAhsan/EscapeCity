@@ -1,19 +1,133 @@
-# Escape City Drift 2.4.19
+# Escape City Drift — beginner-friendly source code
 
-Run `python -m http.server 8000 --directory web` from this folder, then open http://localhost:8000/ to play. The production game is available at [Escape City Drift](https://escape-city-drift.vercel.app/). APKs, download archives and hosting configuration are managed separately. Use the live site for Android downloads.
+Escape City Drift is an HTML5 driving game written in **JavaScript, HTML and CSS**.
+You can run it locally for free. No Docker, database, API key or build step is needed.
 
-Open Free Roam → Taxi Mode → Go online. Accept or reject a passenger, stop at the pickup within 90 seconds and follow GPS to the destination. Safe driving and meeting the target can add up to five credits. Remaining offline prevents further requests.
+> **Version note:** This repository currently contains the **2.4.19** source and
+> its regression tests. The hosted game at
+> [escape-city-drift.vercel.app](https://escape-city-drift.vercel.app/)
+> is a newer **2.4.24** deployment, prepared separately. This code-readability
+> update preserves the GitHub version's behavior; it is not a claim that the
+> repository contains every feature from the newer production deployment.
 
-Watch & Earn is inactive until a provider is configured. For a Google H5 Games Ads approved production domain, add the approved public ca-pub- ID as the content of a meta tag named h5-publisher in index.html. After CrazyGames rewarded ads approval, add a meta tag named crazygames-rewarded with content enabled to the portal entry. Test on the approved platforms before release. The limit of five rewards of ten credits per UTC day is per save, using the device clock.
+## 1. Clone the project
 
-Run node QA/regression.cjs taxi16 and node QA/regression.cjs police15, then node QA/regression.cjs, node QA/features.cjs and node QA/races.cjs from this directory. For the Python browser checks install Playwright and Chromium. Run python layout.py and python reward.py. Provider callbacks in reward.py are mocked only in the local browser. Only the web files are published.
+First install [Git](https://git-scm.com/downloads) and either
+[Node.js](https://nodejs.org/en/download) (recommended, version 18 or newer)
+or [Python](https://www.python.org/downloads/).
 
-Free Roam has Realistic Police Mode on unless disabled by the player. Enable Fuel in Free Roam settings. Use free petrol at a station or stop with an empty tank and choose Fuel help. Tow and patrol assistance deliver a free 20% reserve after 8 simulation seconds. Dispatch uses a timed local appearance when a parking space is available, with delivery even if the road is crowded. No vehicle relocation. The instant reserve is also available.
+Open **PowerShell** on Windows 11, or a terminal on macOS/Linux:
 
-Run node QA/regression.cjs fuel17 taxi16 blocked police15 toll16 signal highway2410 and python fuelui.py for the mobile check. The browser test adjusts fuel and timing in a local test page.
+~~~powershell
+git clone https://github.com/AbdulSamadAhsan/EscapeCity.git
+cd EscapeCity
+~~~
 
-At any of the six highway entrances, stop and show a pass. Press F again or tap Lower window during the first ten seconds to open the window optionally. Keep the vehicle stopped for the full 60 seconds. Pause → City services → Latest toll receipt shows the most recent payment or free pass. Only the most recent receipt is saved. Run node QA/regression.cjs plaza18 toll16 toll2410 for the three automated toll suites. The Playwright smoke test python tollui.py accelerates inspection time in a local browser tab. The simulation tests cover the full duration.
+## 2. Run the game
 
-Enable Fuel in Free Roam settings. At East Point Fuel or West End Fuel stop beside the pump and follow the existing engine and gear requirements. Open Fuel station and choose Call attendant. The animated service panel pauses driving, uses the existing window switch, and offers a free fill and paid quantity options when affordable. The transaction commits only after dispensing finishes. Run python staffui.py to exercise the flow in Chromium with Playwright.
+**Option A — Node.js, recommended**
 
-The web release grants 100,000,000,000,000 credits once per save on load. Run python grantui.py with Playwright and Chromium to check fresh and existing saves, reloads and purchases.
+~~~powershell
+node tools/dev-server.mjs
+~~~
+
+**Option B — Python on Windows**
+
+~~~powershell
+py -m http.server 8000 --directory web
+~~~
+
+**Option C — Python on macOS or Linux**
+
+~~~bash
+python3 -m http.server 8000 --directory web
+~~~
+
+Then visit **http://localhost:8000** in Chrome or another modern browser.
+Stop the server by pressing **Ctrl + C**.
+
+Do **not** open `web/index.html` directly with `file://`. Running a local web
+server keeps scripts and browser resources on a consistent origin.
+
+### If a command does not work
+
+- `git is not recognized`: install Git, reopen PowerShell and retry.
+- `node is not recognized`: install Node.js, reopen the terminal, then run `node -v`.
+- `py is not recognized`: use Node.js or install Python with the launcher.
+- `Address already in use`: stop the existing server or run
+  `PORT=8001 node tools/dev-server.mjs` on macOS/Linux; on Windows PowerShell use
+  `$env:PORT=8001; node tools/dev-server.mjs`.
+- If assets appear stale, reload with **Ctrl + Shift + R**.
+
+## 3. Understand the code
+
+Start here: **[Beginner's code tour](docs/CODE_GUIDE.md)**.
+
+| File or folder | What it does |
+|---|---|
+| `web/index.html` | Game screen and buttons; loads scripts in a required order |
+| `web/style.css` | Visual layout, controls and responsive styling |
+| `web/game.js` | Main menus, input handling, game states and animation loop |
+| `web/engine.js` | Courses, cars, driving rules and the race simulation |
+| `web/stage.js` | Canvas drawing for races |
+| `web/roam.js` | Free Roam city simulation |
+| `web/traffic-police.js` | Traffic police and incidents |
+| `web/host.js` | Saved progress and CrazyGames platform adapter |
+| `web/trips.js` | Taxi requests and deliveries |
+| `web/sound.js` | Audio |
+| `QA/` | Regression checks |
+| `tools/dev-server.mjs` | Small local development server using only Node.js |
+
+Other feature modules (fuel, tolls, weather, mirrors, gears, parking, etc.)
+are documented in the code tour and their own header comments.
+
+**Important:** The browser uses ordinary HTML script tags and globals such as
+`Chase`, `Stage` and `cityHost`, **not** ES module imports. Changing the script
+order may break dependencies. The readability changes use consistent formatting,
+comments and documentation rather than rewriting the physics algorithms.
+
+## 4. Run the automated checks
+
+Requires Node.js (no `npm install` needed):
+
+~~~powershell
+npm test
+~~~
+
+The tests check JavaScript syntax and existing race, vehicle, saving,
+police, highway, fuel and related scenarios. To run a single suite:
+
+~~~powershell
+node QA/regression.cjs
+node QA/features.cjs
+node QA/races.cjs
+~~~
+
+### Optional: format or inspect the JavaScript style
+
+Only the formatting tool requires installation:
+
+~~~powershell
+npm install
+npm run format:check
+~~~
+
+When editing files, run `npm run format` to format JavaScript and run
+`npm test` before committing.
+
+## 5. Update your clone
+
+~~~powershell
+git pull origin main
+~~~
+
+To contribute, create your own feature branch, make one small change,
+run the tests and review the game in a browser before creating a pull request.
+
+## Existing gameplay documentation
+
+Detailed game behavior and test notes from the earlier README are kept in
+[docs/FEATURE_NOTES.md](docs/FEATURE_NOTES.md).
+
+APK files and hosted download archives are managed separately from the source
+in this repository. **Cloning the code runs the browser game, not an Android APK.**
