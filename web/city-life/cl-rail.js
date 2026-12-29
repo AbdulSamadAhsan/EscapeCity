@@ -118,7 +118,7 @@ globalThis.RailwayExperience=(()=>{
    else if(g.t-p.at>=40)s.crossingCandidate=null;
   }
   if(s.stationTrain&&g.t-s.stationTrain.since>23)s.stationTrain=null;
-  if(s.job&&g.stopped&&inRange(player(g),s.job.to,12)&&g.t-s.job.at>1){
+  if(s.job&&g.seated&&g.stopped&&inRange(g,s.job.to,12)&&g.t-s.job.at>1){
    const j=s.job,late=g.t-j.at>j.limit;
    const amount=late?Math.floor(j.reward*.6):j.reward;
    g.coins=(Number(g.coins)||0)+amount;

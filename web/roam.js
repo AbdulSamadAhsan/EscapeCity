@@ -4177,8 +4177,9 @@ class Cruise extends Chase {
       (nose &&
         (this.solidAt(a + noseX, b + noseZ, 1.12, lower) ||
           this.solidAt(a - noseX, b - noseZ, 1.12, lower)));
+    // A stationary turn still sweeps the vehicle footprint.
     const nearbyVehicles =
-      velocity === 0
+      velocity === 0 && !change
         ? []
         : [
             ...this.life.parked,
@@ -4226,7 +4227,7 @@ class Cruise extends Chase {
       this.surface = surface;
       if (surface === 'grass') this.speed = Math.max(0, this.speed - 3.5 * dt);
     } else {
-      if (velocity === 0) this.yaw += change;
+      if (velocity === 0 && !solid && !occupied) this.yaw += change;
       let glancing = false,
         impact = previousSpeed;
       // Permit a shallow scrape to slide along a wall, without entering it.

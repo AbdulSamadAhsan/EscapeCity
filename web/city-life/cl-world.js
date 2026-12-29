@@ -2914,7 +2914,8 @@ class Cruise extends Chase{
   const wall=(a,b)=>(nextRoundFlyover?!RoundFlyover.onRoad(a,b,1.65):this.solidAt(a,b,1.65,lower))||nose&&
    (nextRoundFlyover?(!RoundFlyover.onRoad(a+noseX,b+noseZ,1.12)||!RoundFlyover.onRoad(a-noseX,b-noseZ,1.12)):
     (this.solidAt(a+noseX,b+noseZ,1.12,lower)||this.solidAt(a-noseX,b-noseZ,1.12,lower)));
-  const nearbyVehicles=velocity===0?[]:[...this.life.parked,...this.life.cars,...this.life.rescues,
+  // A stationary turn still sweeps the vehicle footprint.
+  const nearbyVehicles=velocity===0&&!change?[]:[...this.life.parked,...this.life.cars,...this.life.rescues,
    ...this.patrol.units.filter(v=>v.visible),...(this.life.trafficPolice?.units||[]).filter(v=>v.vehicle!==false)];
   const traffic=(a,b)=>!(nextRoundFlyover&&RoundFlyover.height(a,b)>3.2)&&
    (this.life.occupied(a,b,1.04,lower)||nose&&
@@ -2936,7 +2937,7 @@ class Cruise extends Chase{
    this.surface=surface;
    if(surface==='grass')this.speed=Math.max(0,this.speed-3.5*dt);
   }else{
-   if(velocity===0)this.yaw+=change;
+   if(velocity===0&&!solid&&!occupied)this.yaw+=change;
    let glancing=false,impact=previousSpeed;
    // Permit a shallow scrape to slide along a wall, without entering it.
    if(solid&&!occupied&&!pedestrian&&Math.abs(velocity)>1){

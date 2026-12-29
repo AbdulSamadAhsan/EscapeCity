@@ -5,7 +5,7 @@
   "description": "Readable HTML5 driving game. No build step or paid services required to play.",
   "scripts": {
     "start": "node tools/dev-server.mjs",
-    "test": "node tools/check-js.cjs && node QA/regression.cjs && node QA/features.cjs && node QA/races.cjs",
+    "test": "node tools/check-js.cjs && node QA/regression.cjs && node QA/features.cjs && node QA/races.cjs && node QA/save-recovery.cjs && node QA/world-regression.cjs",
     "format": "prettier --write \"web/*.js\"",
     "format:check": "prettier --check \"web/*.js\"",
     "ast:check": "node tools/check-ast.cjs"
