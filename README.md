@@ -3,12 +3,34 @@
 Escape City Drift is an HTML5 driving game written in **JavaScript, HTML and CSS**.
 You can run it locally for free. No Docker, database, API key or build step is needed.
 
-> **Version note:** This repository currently contains the **2.4.19** source and
-> its regression tests. The hosted game at
-> [escape-city-drift.vercel.app](https://escape-city-drift.vercel.app/)
-> is a newer **2.4.24** deployment, prepared separately. This code-readability
-> update preserves the GitHub version's behavior; it is not a claim that the
-> repository contains every feature from the newer production deployment.
+
+## City Life Career
+
+Choose **Cities → City Life Career** below Endless in the original GitHub game.
+On the hosted version, open **Stunts · Rivals · Career → City Life Career**.
+The new mode uses a separate driver profile. Your existing cars, balance, railway
+progress and challenges stay in the original game. A fresh career starts with
+900 credits. Choose **Work → Taxi driver** to try a first shift. Follow GPS,
+stop at the marker and use the action button or Y. Press O or tap the career
+panel to return to the menu. Exit returns to the main game.
+
+Use `npm start` for solo play or private rooms. The Python static server supports
+solo play only. Room state is held in memory, so a restart or change of server
+can end a room. Progress stays on the current browser and site.
+
+The original engine is 2.4.19. The optional mode in `web/city-life/` uses an
+isolated 2.4.27 engine with its own scripts and save keys. The launcher is the
+only new script on the original page. The same City Life directory can be
+included beside the hosted 2.4.27 menu without replacing its other files.
+
+Run the City Life checks from the repository root with Node 22 or newer.
+
+~~~sh
+node QA/city-life/profile.cjs
+node QA/city-life/jobs.cjs
+node QA/city-life/phase2.cjs
+node --test QA/city-life/network-test.mjs QA/city-life/preview-test.mjs
+~~~
 
 ## 1. Clone the project
 

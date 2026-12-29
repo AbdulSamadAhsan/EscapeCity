@@ -37,7 +37,11 @@ const contentTypes = {
 };
 
 const server = createServer(async (request, response) => {
-  // A static game needs only GET and HEAD, not a backend API.
+  // Only the optional private-room endpoint uses a server. Other routes stay static.
+  if (request.url === '/_city/v1' && request.method === 'POST') {
+    const { default: room } = await import('../api/room.mjs');
+    return room(request, response);
+  }
   if (request.method !== 'GET' && request.method !== 'HEAD') {
     response.writeHead(405, { Allow: 'GET, HEAD' });
     response.end('Method not allowed');
