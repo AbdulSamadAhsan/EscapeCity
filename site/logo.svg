@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 675 342">
+ <defs>
+  <linearGradient id="ice" x2="0%" y2="100%"><stop stop-color="#fff"/><stop offset=".54" stop-color="#fff"/><stop offset="1" stop-color="#bfc7ee"/></linearGradient>
+  <linearGradient id="gold" x2="0%" y2="100%"><stop stop-color="#fff75c"/><stop offset=".48" stop-color="#ffcb14"/><stop offset="1" stop-color="#ff7907"/></linearGradient>
+  <linearGradient id="tail"><stop stop-color="#ff0058"/><stop offset="1" stop-color="#ff8d08"/></linearGradient>
+  <path id="e" d="M0 0H88V30H38V43H79V70H38V85H88V116H0Z"/>
+  <g id="escape" fill-rule="evenodd">
+   <use xlink:href="#e"/>
+   <path transform="translate(94)" d="M98 0V30H38V42H81L98 58V97L79 116H0V85H61V72H18L0 55V20L20 0Z"/>
+   <path transform="translate(199)" d="M21 0H97V31H41L37 35V81L41 85H97V116H18L0 98V21Z"/>
+   <path transform="translate(300)" d="M0 116L21 0H96L115 116H76L74 96H41L38 116ZM46 69H70L65 27H53Z"/>
+   <path transform="translate(421)" d="M0 0H84L103 18V64L83 84H37V116H0ZM37 29V55H62L66 51V33L62 29Z"/>
+   <use xlink:href="#e" x="531"/>
+  </g>
+  <g id="city">
+   <path d="M24 0H129V44H60L54 50V115L60 121H129V165H24L0 141V26Z"/>
+   <path d="M140 0H195V165H140Z"/>
+   <path d="M205 0H350V44H305V165H251V44H205Z"/>
+   <path transform="translate(357)" d="M0 0H58L83 59L106 0H165L109 103V165H55V103Z"/>
+  </g>
+ </defs>
+ <g transform="translate(89 40) rotate(-4) skewX(-16) scale(.916 1)" stroke-linejoin="round">
+  <g fill="#130c30" stroke="#130c30" stroke-width="20"><use xlink:href="#escape" y="9"/><use xlink:href="#city" y="139"/></g>
+  <use xlink:href="#escape" y="7" fill="#7974b0" stroke="#141130" stroke-width="6"/>
+  <use xlink:href="#escape" fill="url(#ice)" stroke="white" stroke-width="1.8"/>
+  <use xlink:href="#city" y="138" fill="#f13710" stroke="#180d2d" stroke-width="6"/>
+  <use xlink:href="#city" y="130" fill="url(#gold)" stroke="#fff156" stroke-width="2"/>
+  <path fill="url(#tail)" d="M-92 1H-10V15ZM-76 24H-10V34ZM-64 46H-10V52ZM-80 145H-7V159ZM-52 170H-12V181Z"/>
+  <path fill="#ffb917" d="M474 251L530 130H555L500 251ZM510 251L565 130H584L529 251ZM540 251L595 130H607L552 251Z"/>
+ </g>
+</svg>

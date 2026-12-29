@@ -1,0 +1,45 @@
+.realSetup{text-align:left;line-height:1.3;margin:1.2em 0}
+#panel .realSetup>small{color:#68f8e4;font-size:.7em;letter-spacing:.14em;text-align:center}
+.realSetup>p{font-size:.81em;color:#d2d4f3;margin:.85em .4em 1.2em}
+.realModes{display:grid;grid-template-columns:repeat(4,1fr);padding:4px;border-radius:13px;background:#0b0e21aa;gap:2px;margin:.6em 0}
+.realModes button{min-height:42px;border-radius:10px;font-size:clamp(12px,3.1vw,15px)}
+.realModes button[aria-pressed=true]{background:linear-gradient(#8fffe1,#45eee3);color:#0d1835}
+.realGroup,.realOptions button{display:flex;width:100%;min-height:50px;text-align:left;justify-content:space-between;padding:.75em;gap:.7em}
+.realGroup{background:linear-gradient(120deg,#33345b,#191937);border:1px solid #a9b4f358;border-radius:13px;margin-top:7px}
+.realGroup[aria-expanded=true]{border-color:#77eddc}
+.realGroup b,.realOptions span{flex:1}
+.realGroup svg{width:1.32em;color:#68f8e4}
+#panel .realGroup small{margin:0;font-size:.77em;color:#ecdeff}
+.realOptions{border-radius:0 0 12px 12px;background:#0b0d2399;padding:0 6px}
+.realOptions button{font-size:.9em;border-bottom:1px solid #bccafa23}
+.realOptions b{color:#6ef6d4}
+.realOptions button[aria-pressed=false] b{color:#acaccd}
+#panel .realOptions small{font:500 .83em/1.32 system-ui,sans-serif;color:#c2cae2;margin:.4em 0 0}
+.realSetup .plain{width:100%}
+#realDock,#realStatus{position:fixed;z-index:2;display:grid;gap:4px;padding:4px;background:linear-gradient(154deg,#35465ff2,#12162bf5 48%,#222742f2);border-radius:15px;box-shadow:inset 0 0 0 1px #a3bbdf70,0 3px 6px #0a0c2144;pointer-events:none;touch-action:none}
+#realDock button{width:var(--cell);height:var(--cell);background:linear-gradient(160deg,#242d40,#0e1022);border-radius:11px;pointer-events:auto;touch-action:none;display:flex;flex-direction:column;align-items:center;gap:1px;font:700 calc(var(--cell)*.21)/1 Chakra,sans-serif;color:#becae5;opacity:var(--alpha);border:1px solid #a3bbdf55}
+#realDock button svg{width:48%;height:48%}
+#realDock button[aria-pressed=true],#realStatus .latched,#realStatus .active{color:#69fdd1}
+#realDock [data-go=vehicle-belt][aria-pressed=false],#realStatus i{color:#ff777c}
+#realDock button:active{opacity:1;box-shadow:inset 0 0 10px currentColor}
+#realDock button[data-phase]{border-radius:100%;border:2px solid #98a6b9;box-shadow:inset 0 0 0 2px #111628,inset 0 0 0 3px currentColor;background:radial-gradient(ellipse at 40% 0,#39435c,#101324 70%);font-size:calc(var(--cell)*.2)}
+#realDock button[data-phase] svg{height:38%}
+#realDock button[data-phase=run],#realStatus [data-phase=run]{color:#69fdd1;border-color:currentColor}
+#realDock [data-phase=acc],#realStatus [data-phase=acc],#realDock [data-phase=start],#realStatus [data-phase=start]{color:#ffb55b}
+#realDock [data-phase=on],#realStatus [data-phase=on]{color:#ffdf44}
+#realDock [data-phase=stop],#realStatus [data-phase=stop]{color:#ff716f}
+#realStatus{height:24px;padding:2px;display:flex;gap:3px;align-items:center;justify-content:center;border-radius:8px;color:#c4ccea;font:700 11px/1 Chakra,system-ui}
+#realStatus i,#realStatus svg{width:18px;height:18px}
+#realStatus em{font-style:normal}
+#realDock.apart{display:contents}
+#realDock.apart button{position:fixed;z-index:2}
+#realDock:not(.apart) button{inset:auto!important}
+#realDock.tiny button,#realDock.apart button{font-size:7px}
+@keyframes dashAlert{50%{filter:brightness(1.6);box-shadow:0 0 6px currentColor}}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.reduced-motion) #realStatus i.alert,body:not(.reduced-motion) #realDock [data-phase=start]{animation:dashAlert .8s ease-in-out infinite}
+}
+@keyframes beltClick{from{transform:translateY(-3px) rotate(-12deg)}to{transform:none}}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.reduced-motion) #realDock [data-go=vehicle-belt][aria-pressed=true] svg{animation:beltClick .22s ease-out}
+}

@@ -1,0 +1,113 @@
+
+/* Scoped full-service forecourt. Existing game styles and controls remain untouched. */
+#ecd-fuel-experience[hidden],#ecd-fuel-experience [hidden]{display:none!important}
+body.ecd-fuel-experience-open{overflow:hidden!important}
+#ecd-fuel-experience{position:fixed;inset:0;z-index:2147483050;background:#081a29;color:#ecfaff;overflow:auto;overscroll-behavior:contain;font:500 14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;--fx-border:#507b8d;--fx-mint:#71ebce;--fx-gold:#ffd078;--fx-bg:#0e2737}
+#ecd-fuel-experience *{box-sizing:border-box}
+#ecd-fuel-experience button,#ecd-fuel-experience select,#ecd-fuel-experience input{font:inherit}
+#ecd-fuel-experience button{cursor:pointer;touch-action:manipulation;min-height:40px;border:1px solid #6b9ead;border-radius:9px;background:#1a4856;color:#f1fff9;padding:8px 13px;font-weight:700}
+#ecd-fuel-experience button:hover:not(:disabled){background:#286070;border-color:#b5ffff}
+#ecd-fuel-experience button:focus-visible,#ecd-fuel-experience select:focus-visible,#ecd-fuel-experience input:focus-visible{outline:3px solid var(--fx-gold);outline-offset:2px}
+#ecd-fuel-experience button:disabled{opacity:.45;cursor:not-allowed}
+#ecd-fuel-experience button.fx-primary{background:#00866e;color:#fff}
+.ecd-fx-shell{max-width:1280px;margin:auto;padding:12px 16px 16px}
+.ecd-fx-header{display:flex;justify-content:space-between;gap:16px;align-items:center;padding:3px 0 12px;border-bottom:1px solid var(--fx-border)}
+.ecd-fx-header strong{font-size:clamp(17px,2.3vw,26px);font-weight:900;letter-spacing:.045em;color:#fff5d5}
+.ecd-fx-header small{display:block;color:#b2d6de;font-size:12px;margin-top:3px}
+.ecd-fx-header-actions{display:flex;align-items:center;gap:12px}
+#fx-shift{font-size:11px;font-weight:800;color:var(--fx-mint);max-width:170px;text-align:right}
+.ecd-fx-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(315px,1fr);gap:15px;padding:13px 0}
+.ecd-fx-visual,.ecd-fx-control{min-width:0}
+.ecd-fx-visual{border:1px solid #415e74;border-radius:12px;overflow:hidden;background:#0e2639;align-self:start}
+.ecd-fx-canvas-wrap{position:relative;aspect-ratio:960/390;overflow:hidden}
+#fx-station-canvas{width:100%;height:100%;display:block}
+.ecd-fx-strip{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;padding:10px;background:#0f303d;color:#c6e6e2;font-size:12px}
+.ecd-fx-dialogue{min-height:47px;padding:10px 12px;border-top:1px solid #345e68;color:#f5e4af;background:#153548;font-weight:650}
+.ecd-fx-control{background:var(--fx-bg);border:1px solid #3e6879;border-radius:12px;overflow:hidden}
+.ecd-fx-tabs{position:relative;left:auto;top:auto;right:auto;bottom:auto;width:100%;z-index:3;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:5px;background:#0b2030}
+#ecd-fuel-experience .ecd-fx-tabs button{padding:8px 4px;font-size:12px;min-width:0;white-space:normal;line-height:1.25;background:#19384a}
+#ecd-fuel-experience .ecd-fx-tabs button[aria-current=true]{background:#006c68;border-color:var(--fx-mint);color:#fff}
+.ecd-fx-panel{position:relative;z-index:1;padding:12px;max-height:min(68vh,730px);overflow:auto;scrollbar-width:thin;scrollbar-color:#4d8896 #152f3c}
+.ecd-fx-panel h2{margin:0 0 10px;font-size:19px;color:#fff4cb}
+.ecd-fx-panel p{margin:8px 0;color:#d0e4e9}
+.ecd-fx-panel p.fx-safety{font-size:12px;line-height:1.4;border-left:3px solid var(--fx-mint);padding:8px 10px;background:#24424a;color:#e7f8f4}
+.ecd-fx-panel p.fx-mini{font-size:12px;color:#b3cbd2;line-height:1.45}
+.fx-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fx-fields label,.ecd-fx-panel>label{display:flex;flex-direction:column;gap:5px;font-weight:700;font-size:12px;color:#d0f4e9}
+.fx-fields label:last-child{grid-column:auto}
+#ecd-fuel-experience select,#ecd-fuel-experience input{display:block;width:100%;min-width:0;min-height:39px;border:1px solid #608997;border-radius:8px;background:#092a36;color:#fff;padding:7px}
+#ecd-fuel-experience input[type=number]{appearance:textfield}
+.fx-meter{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.fx-meter>div{background:#091c2b;border:1px solid #608e9d;border-radius:9px;padding:11px}
+.fx-meter small{display:block;font-size:11px;color:#8bbed0}
+.fx-meter strong{display:block;color:#91ffdc;font:900 clamp(21px,3vw,28px)/1.4 ui-monospace,monospace}
+.fx-progress{width:100%;height:10px;border:1px solid #4b8d85;background:#14333e;border-radius:15px;margin:7px 0 13px;overflow:hidden}
+.fx-progress>div{height:100%;background:linear-gradient(90deg,#06bfa3,#f7db74);width:0%;transition:width .08s linear}
+.fx-quote{color:#f0dfb1;background:#223e45;border:1px solid #617b7d;padding:9px;margin:9px 0;border-radius:8px;font-size:12px}
+.fx-buttons{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.fx-buttons button{flex:1 1 145px;white-space:normal;font-size:12px!important}
+.fx-new-receipt{border:1px solid #80d9c4;background:#143e3a;padding:12px;border-radius:9px;margin-top:13px}
+.fx-new-receipt b{color:#a9ffe7}
+.fx-new-receipt strong{color:#fbe3aa}
+.fx-receipt-list{margin-top:15px;border-top:1px solid #507f84;padding:12px 0}
+.fx-receipt-list summary{cursor:pointer;font-weight:750;color:#a6eddc}
+.fx-receipt-row{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid #325a65;padding:7px 0;font-size:11px}
+.fx-receipt-row b{color:#fde39b;white-space:nowrap}
+.fx-shop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.fx-shop-card{display:flex;flex-direction:column;gap:7px;background:#1b4050;border-radius:9px;padding:10px}
+.fx-shop-card b{font-size:13px}
+.fx-shop-card small{font-size:11px;color:#b6d8de}
+#ecd-fuel-experience .fx-shop-card button{min-height:34px;padding:5px}
+.fx-career{display:flex;flex-direction:column;gap:5px;border:1px solid #4f7e8b;background:#163b4b;padding:11px;border-radius:10px}
+.fx-career b{color:#ffe4aa}
+.fx-career span{font-size:12px}
+.ecd-fx-panel p.fx-order{padding:12px;background:#194f56;border-radius:9px;color:#fff}
+.ecd-fx-bottom{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;border-top:1px solid var(--fx-border);padding-top:10px;font-size:12px;color:#a6cfd6}
+#fx-wallet{font-weight:850;color:#ffe09d}
+#fx-status{color:#94f9cb;flex:1;text-align:center}
+#fx-status.warn{color:#ffbba9}
+@media(max-width:1000px){
+.ecd-fx-grid{grid-template-columns:minmax(0,1fr);gap:8px}
+.ecd-fx-visual{max-width:100%}
+.ecd-fx-canvas-wrap{aspect-ratio:960/270}
+.ecd-fx-panel{max-height:none}
+}
+@media(max-width:700px){
+.ecd-fx-shell{padding:8px}
+.ecd-fx-header strong{font-size:16px}
+.ecd-fx-header small{font-size:10px}
+#ecd-fuel-experience .ecd-fx-header-actions{display:flex;align-items:flex-end;flex-direction:column;gap:5px}
+#ecd-fuel-experience .ecd-fx-header-actions button{min-height:31px;font-size:11px;padding:5px 8px}
+.ecd-fx-grid{padding:8px 0}
+.ecd-fx-canvas-wrap{aspect-ratio:960/360}
+.ecd-fx-strip{font-size:10px;padding:5px}
+.ecd-fx-dialogue{font-size:12px;min-height:35px;padding:7px}
+.ecd-fx-tabs button{font-size:11px!important}
+.ecd-fx-panel{padding:10px}
+.ecd-fx-panel h2{font-size:16px}
+.fx-fields{gap:7px}
+.fx-fields label{font-size:11px}
+.fx-meter strong{font-size:20px}
+.ecd-fx-bottom{font-size:10px}
+}
+@media(max-height:480px) and (orientation:landscape){
+.ecd-fx-grid{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)}
+.ecd-fx-canvas-wrap{aspect-ratio:960/420}
+.ecd-fx-panel{max-height:63vh}
+.ecd-fx-header{padding:0 0 4px}
+.ecd-fx-header strong{font-size:15px}
+.ecd-fx-header small{display:none}
+.ecd-fx-dialogue{min-height:35px}
+.ecd-fx-strip{font-size:9px}
+.ecd-fx-bottom{padding:4px 0}
+}
+@media print{
+body>*:not(#ecd-fuel-experience){display:none!important}
+#ecd-fuel-experience{position:static;overflow:visible;background:white;color:black}
+.ecd-fx-header,.ecd-fx-visual,.ecd-fx-tabs,.fx-fields,.fx-buttons,.fx-progress,.ecd-fx-bottom{display:none!important}
+.ecd-fx-grid{display:block}
+.ecd-fx-panel>*:not(.fx-new-receipt):not(.fx-receipt-list){display:none!important}
+.fx-new-receipt,.fx-receipt-list{display:block!important;color:black;background:white;border:1px solid black}
+}
+/* Android WebView: legacy generic nav transform must not reposition full-service tabs. */
+#ecd-fuel-experience .ecd-fx-tabs{transform:none!important;translate:none!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;margin:0!important;width:100%!important;max-width:none!important}

@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#130c29">
+<meta name="application-version" content="2.4.27">
+<meta name="description" content="Dodge traffic, jump ramps and reach the exit across five routes. An arcade driving game for keyboard and touch.">
+<title>City Life · Escape City Drift</title>
+<meta name="robots" content="noindex">
+<!-- PORTAL -->
+<link rel="icon" href="../icon.svg">
+<link rel="preload" href="barlow-2489eb4eeace.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="chakra-445ab9d5715c.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="screen-38c8b2c3c5a3.css">
+<script src="cl-host.js?v=f1bc6d437e04" defer></script>
+<script src="stage.js?v=f0cee0100a4e" defer></script>
+<script src="weather-pack-c4f0963726a6.js" defer></script>
+<script src="graphics-distance-haze-v1.js" defer></script>
+<script src="graphics-detail-v2.js" defer></script>
+<script src="cl-world.js?v=bcb4c2d0156f" defer></script>
+<script src="graphics-vehicle-details-v2.js" defer></script>
+<script src="traffic-police-pack-72a8750d9e7e.js" defer></script>
+<script src="holdings-pack-pump-2426.js" defer></script>
+<script src="cl-rail.js?v=fe80613073e1" defer></script>
+<link rel="stylesheet" href="station.css?v=walk-1">
+<script src="station.js?v=entry-2" defer></script>
+<script src="rail-network.js?v=entry-2" defer></script>
+<script src="cl-trips.js?v=e1ff67e31c73" defer></script>
+<script src="drive-pack-d4c874a8b680.js" defer></script>
+<link rel="stylesheet" href="career.css">
+<link rel="stylesheet" href="career-city.css">
+<script defer src="career-store.js"></script>
+<script defer src="career-tours.js"></script>
+<script defer src="career-garage.js"></script>
+<script defer src="career-city.js"></script>
+<script defer src="career-jobs.js"></script>
+<script defer src="career-network.js"></script>
+<script defer src="career-main.js"></script>
+<script defer src="cl-drive.js"></script>
+<script src="highway-police-stop.js?v=1" defer></script>
+<meta name="author" content="Samad Interactive">
+<style>
+.byline{position:absolute;right:var(--pad);bottom:max(6px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:9px;pointer-events:none}.byline .release-label{position:static}
+.studio{order:-1;font:italic 800 13px/1 Barlow,sans-serif;text-transform:uppercase;letter-spacing:.065em;color:white;text-shadow:0 1px 3px #180b2d}
+.studio::before{content:"";display:inline-block;width:5px;height:10px;background:#58edff;transform:skewX(-25deg);box-shadow:7px 0 #ff663d;margin-right:13px}
+@media(max-height:440px),(max-width:480px){.studio{font-size:10px}}
+
+</style>
+<style>
+#overlay:has(.dash21){backdrop-filter:none;background:#0b061ef5}
+#overlay:has(.dash21) #panel{animation:none}
+#cabDock{position:fixed;display:flex;gap:4px;pointer-events:auto;z-index:3}
+#cabDock button{height:36px;width:84px;padding:2px 4px;border-radius:9px;font:700 12px/1.1 system-ui;background:#121629ed;color:white;border:1px solid #9b96cf}
+#cabDock #cab{color:#ffda75;border-color:#eab24d}
+#cabDock #cab.online{background:#ffda75;color:#191529}
+#home .options:has(.earn:not([hidden])) button{min-width:0;font-size:clamp(11px,1.6vw,20px);padding:2px}
+#home .options:has(.earn:not([hidden])) i{display:none}
+#cabDock .earn{color:#73f9eb}
+.earn[hidden]{display:none!important}
+
+.tollSlip{border:1px solid #ffffff40;border-radius:14px;background:#0d102abf;padding:18px;text-align:left}
+.tollSlip strong{color:#ffda75;font-size:20px}
+.tollSlip small{display:block;color:#cfdbef;margin-top:8px}
+.tollSlip hr{border:0;border-top:1px dashed #9293ac}
+.tollSlip p:last-of-type{color:#72f7de}
+@media(prefers-reduced-motion:no-preference){
+ #coach.passScan:after{content:"";display:block;margin:5px 0 1px;height:3px;background:linear-gradient(90deg,#478786,#6effed,#478786) 0 0/35% 100% no-repeat #1b4350;animation:readPass 1s ease-in-out infinite alternate}
+ @keyframes readPass{to{background-position:100% 0}}
+}
+</style><style>
+#betaInvite{position:absolute;right:var(--pad);bottom:calc(max(8vh,38px) + clamp(58px,5.6vw,94px));margin:0}
+#betaInvite button{box-sizing:border-box;width:clamp(185px,18vw,268px);min-height:48px;flex-direction:column;gap:3px;background:linear-gradient(120deg,#143754,#151536);border:1px solid #68eddf;border-left:4px solid #68eddf;border-radius:11px;padding:8px 4px;box-shadow:0 4px 14px #10062f60;font:700 clamp(14px,1.35vw,20px)/1.15 Chakra,sans-serif;color:#91fff0}
+#betaInvite small{font:600 clamp(11px,.94vw,14px)/1.15 Chakra,sans-serif;color:white}
+@media(max-aspect-ratio:4/5){#betaInvite{bottom:auto;top:calc(41% + 56px)}}
+@media(max-aspect-ratio:4/5) and (max-height:590px){#home #daily{top:35%}#betaInvite{top:calc(35% + 53px)}}
+@media(max-height:480px) and (orientation:landscape){#betaInvite{bottom:89px}}
+</style>
+<style>
+#raceLamp{position:absolute;top:calc(100% + 8px);right:0;display:flex;flex-direction:column;gap:1px;min-height:36px;min-width:36px;font:700 10px/1 Chakra,sans-serif;color:#fff}
+#raceLamp svg{height:48%;width:72%;pointer-events:none}
+#raceLamp[aria-pressed=true]{color:#15122b;background:#ffe066;border-color:#fff1a0}
+#race.cruise #raceLamp{display:flex;position:fixed;left:max(var(--edge),env(safe-area-inset-left),10px);right:auto;top:50%;transform:translateY(-50%);width:clamp(56px,15vw,68px);height:clamp(44px,7.5vh,56px);z-index:3;padding:3px 0;gap:0;border-radius:12px;background:linear-gradient(145deg,#344362,#10162b);border:1px solid #c3dafa99;color:#f4f7ff;font:700 11px/1.2 Chakra,sans-serif}
+#race.cruise #raceLamp[aria-pressed=true]{color:#111e32;background:linear-gradient(145deg,#fff3ad,#ffce49);border-color:#fff0b8}
+#race.cruise #raceLamp span:before{content:"Lights "}
+#race.cruise #raceLamp svg{height:56%;width:auto}
+#race.cruise #raceLamp:disabled{display:none}
+@media(max-height:480px) and (orientation:landscape){#race.cruise #raceLamp{top:46%;width:55px;height:40px}}
+@media(max-aspect-ratio:4/5){#heat span{display:none}#heat b{width:1.1em}#raceLamp{width:36px;height:36px;top:0;right:calc(100% + 6px)}}
+</style>
+
+<link rel="stylesheet" href="adventure-responsive.css?v=20261227a">
+<link rel="stylesheet" href="optional-modes.css?v=2.4.25">
+
+
+<link rel="stylesheet" href="fuel-experience.css">
+<script src="fuel-experience.js" defer></script>
+<script src="crazygames-ready.js?v=2.4.27" defer></script>
+</head>
+<body data-build="20437" data-release="2.4.27">
+<main id="game" aria-label="Escape City Drift game">
+ <section id="home" inert>
+  <picture><source media="(max-aspect-ratio: 4/5)" srcset="../phone.webp"><img class="cover" src="../cover.webp" fetchpriority="high" alt=""></picture>
+  <div class="shade"></div><div id="embers"></div>
+  <div class="wallet glass" aria-label="Credits"><i data-icon="coin"></i><b id="total">0</b><button id="payDue" data-go="paydue" hidden>Pay Due <span></span></button><button data-go="garage" id="nextRide" hidden></button></div>
+  <div class="tools">
+   <button class="square" data-go="help" aria-label="How to play"><i data-icon="help"></i></button>
+   <button class="square" data-go="settings" aria-label="Settings"><i data-icon="settings"></i></button>
+   <button class="square" data-go="audio" aria-label="Sound"><i data-icon="speaker"></i></button>
+   <button class="square" data-go="fullscreen" aria-label="Full screen"><i data-icon="expand"></i></button>
+  </div>
+  <h1><img src="../logo.svg" alt="Escape City"><span>Drift</span></h1>
+  <button id="daily" data-go="daily" aria-label="Daily challenges">
+   <svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"><path d="M9 5h14v8c0 11-14 11-14 0zM9 8H3q0 10 8 10m12-10h6q0 10-8 10m-5 3v6m-7 0h14"/><path fill="currentColor" stroke="none" d="m16 7 1.5 3 3.5.5-2.5 2.5.5 3.5-3-1.6-3 1.6.5-3.5-2.5-2.5 3.5-.5z"/></svg>
+   <span>Daily challenges<b id="dailyCount">0 / 3</b></span>
+  </button>
+  <form id="betaInvite" action="https://developer-portfolio-pi-sooty.vercel.app/#contact" target="_blank" rel="noopener noreferrer">
+   <button type="submit" aria-label="Become a Beta Tester" title="Request an invitation through the contact form in a new tab">Become a Beta Tester<small>Choose “Other inquiry” ↗</small></button>
+  </form>
+  <div class="byline"><span class="studio">Samad Interactive</span><small class="release-label">2.4.27</small></div>
+  <nav>
+   <button class="primary start" data-go="start"><span><i data-icon="play"></i>Play</span><small><span>Dodge traffic. </span>Reach the exit.</small><b></b></button>
+   <button class="slant roam" data-go="roam"><span><i data-icon="map"></i>Free Roam</span></button>
+   <div class="options"><button hidden class="slant earn" data-go="earn">Watch &amp; Earn</button>
+    <button class="slant" data-go="garage"><span><i data-icon="car"></i>Garage</span></button>
+    <button class="slant" data-go="cities"><span><i data-icon="map"></i>Cities</span></button>
+   </div>
+  </nav>
+ </section>
+ <section id="race" hidden>
+  <section id="roadside" aria-live="polite" hidden><small></small><strong></strong><span></span><button type="button" data-go="present" aria-keyshortcuts="F"></button></section>
+  <canvas id="street" aria-label="Race through traffic"></canvas>
+  <div id="dash">
+   <div class="scores glass"><i data-icon="coin"></i><b id="credit">0</b><span id="score">0 PTS</span></div>
+   <div id="heat" aria-label="Vehicle damage"><span>Damage</span><b></b><b></b><b></b><b></b></div>
+   <div class="right"><button id="raceLamp" class="square" data-go="lights" aria-label="Headlights off" aria-pressed="false" aria-keyshortcuts="L"><svg viewBox="0 0 30 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 2Q11 10 15 18C32 18 32 2 15 2ZM2 6L10 4M2 11L10 9M2 16L10 14"/></svg><span>Off</span></button><button class="square" data-go="pause" aria-label="Pause"><i data-icon="pause"></i></button></div>
+   <div id="progress" class="glass"><div class="meta"><b id="place"></b><span id="left"></span></div><div class="rail"><em></em></div></div>
+   <div id="tripTools" hidden>
+    <div id="cabDock"><button id="dash21" aria-label="Dashboard" data-go="dash" hidden><b></b><small></small></button><button data-go="cab" id="cab">Taxi Mode</button><button hidden class="earn" data-go="earn">Watch &amp; Earn</button></div>
+    <button id="routeMap" data-go="planner" aria-label="GPS and activities" aria-keyshortcuts="G"></button>
+    <button id="gps" class="glass" data-go="planner" aria-keyshortcuts="G"><i data-icon="map"></i><span><b>GPS</b><small></small></span></button>
+    <button id="controls" class="square" data-go="controls" aria-label="Vehicle controls" aria-expanded="false" aria-controls="carTools"><i data-icon="steer"></i></button>
+     <button id="walkOrbitSwitch" data-go="orbit" type="button" hidden aria-label="360 degree walking camera" aria-pressed="false" style="position:absolute;top:calc(var(--row2) + 4px);right:var(--edge);z-index:3;min-height:42px;min-width:110px;padding:0 10px;border:1.6px solid #73f6dc;border-radius:10px;background:#10213bef;box-shadow:0 2px 7px #050c25a6;color:#d7fff6;font:700 13px Chakra,Arial,sans-serif;touch-action:manipulation;pointer-events:auto">360° Look</button>
+    <div id="carTools" class="glass" hidden>
+
+     <button data-go="horn" aria-keyshortcuts="H">Horn</button>
+     <button data-go="lights" aria-keyshortcuts="L">Lights</button>
+     <button id="beamSwitch" data-go="beam" aria-keyshortcuts="J">High</button>
+     <button id="glassSwitch" data-go="window" aria-keyshortcuts="U">Window</button><button id="orbitSwitch" data-go="orbit" title="Drag the road view to rotate the camera" aria-pressed="false" hidden style="white-space:nowrap">360° Camera</button>
+
+    </div>
+    <div id="driveTools" class="glass" hidden>
+     <button data-go="aid-down" aria-label="Shift down" aria-keyshortcuts="Z">−</button>
+     <button data-go="aid-up" aria-label="Shift up" aria-keyshortcuts="C">+</button>
+     <button data-go="aid-cruise" aria-keyshortcuts="V">Cruise</button>
+    </div>
+    <button id="service" class="glass" data-go="service" hidden></button>
+   </div>
+   <div id="signalBar" role="group" aria-label="Indicators and hazard lights" hidden><button data-go="signal-l" aria-label="Left indicator" aria-keyshortcuts="Q" data-side="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12 12 4v5h9v6h-9v5Z"/></svg></button><button data-go="signal-h" aria-label="Hazard lights" aria-keyshortcuts="Y" data-side="2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3Q12 1 13 3L23 20H1Z" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2"/><path d="M11 8h2v6h-2zm0 8h2v2h-2z"/></svg></button><button data-go="signal-r" aria-label="Right indicator" aria-keyshortcuts="X" data-side="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12 12 4v5h9v6h-9v5Z"/></svg></button></div>
+   <div id="speed" role="meter" aria-label="Speed in kilometres per hour" aria-valuemin="0" aria-valuemax="400" aria-valuenow="0">
+    <svg viewBox="0 0 200 160" aria-hidden="true">
+     <defs>
+      <linearGradient id="revColors"><stop stop-color="#4bf5ff"/><stop offset=".54" stop-color="#65ffd8"/><stop offset=".76" stop-color="#ffda51"/><stop offset="1" stop-color="#ff465c"/></linearGradient>
+      <path id="dial" d="M26.388 142.5 A85 85 0 1 1 173.612 142.5" pathLength="400"/>
+     </defs>
+     <path fill="#100d28ee" stroke="#b7b4ff85" stroke-width="2" d="M20 154 A96 96 0 1 1 180 154 Q176 159 168 159 H32 Q24 159 20 154Z"/>
+     <g fill="none" stroke-width="10">
+      <use href="#dial" stroke="#423e61"/>
+      <use id="speedFill" href="#dial" stroke="url(#revColors)" stroke-dasharray="400 400" stroke-dashoffset="400"/>
+      <use href="#dial" stroke="#17142d" stroke-dasharray="2 8"/>
+     </g>
+     <g stroke="#e8e6ff" stroke-width="2"><path transform="rotate(-120 100 100)" d="M100 24v10"/><path transform="rotate(-90 100 100)" d="M100 24v5"/><path transform="rotate(-60 100 100)" d="M100 24v10"/><path transform="rotate(-30 100 100)" d="M100 24v5"/><path transform="rotate(0 100 100)" d="M100 24v10"/><path transform="rotate(30 100 100)" d="M100 24v5"/><path transform="rotate(60 100 100)" d="M100 24v10"/><path transform="rotate(90 100 100)" d="M100 24v5"/><path transform="rotate(120 100 100)" d="M100 24v10"/></g>
+     <path id="speedPointer" fill="#fff" stroke="#0d1026" stroke-width="2" d="M100 5L108 31H92Z"/>
+     <g id="turnDial" fill="#4efc9e" style="display:none">
+      <path d="M48 47 67 31v9h17v14H67v9Z"/>
+      <path d="M152 47 133 31v9h-17v14h17v9Z"/>
+     </g>
+     <g text-anchor="middle">
+      <text id="kmh" x="100" y="111" fill="#fff">0</text>
+      <text x="100" y="139" fill="#68f5ff" font-size="28" letter-spacing="1">KM/H</text>
+     </g>
+    </svg>
+   </div>
+   <button id="gear" data-go="gear" aria-keyshortcuts="R Shift+R"><b>D</b><small>Drive</small><span class="expandGear" aria-hidden="true">▴</span><span class="revs"><em></em></span></button>
+   <div id="ranges" role="group" aria-label="Select gear" hidden></div>
+   <div id="rules" hidden><strong>80</strong><span></span></div>
+   <div id="coach" role="status" hidden></div>
+   <div id="callout" hidden></div>
+   <button id="hail" class="slant" data-go="hail" aria-keyshortcuts="F" hidden><span><b>Stop car</b><kbd>F</kbd></span></button>
+   <div id="joystick" hidden aria-label="Walk in any direction"><span></span></div>
+   <div id="rim" hidden role="img" aria-label="Steering wheel. Drag around the rim to steer."><img draggable="false" src="../wheel.svg" alt=""></div>
+   <div class="pad">
+    <div id="slider" role="slider" aria-label="Steering" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0"><span></span></div>
+    <button class="steer" data-go="left" aria-label="Steer left"><i data-icon="arrow"></i></button>
+    <button id="door" class="slant" data-go="door" aria-keyshortcuts="E"><span><b>Get out</b><kbd>E</kbd></span></button>
+    <button id="brake" class="pedal" data-go="brake" aria-keyshortcuts="ArrowDown S"><b>Brake</b><kbd>↓ / S</kbd></button>
+    <button id="gas" class="pedal" data-go="gas" aria-label="Accelerate" aria-keyshortcuts="ArrowUp W"><b>Gas</b><kbd>↑ / W</kbd></button>
+    <button data-go="power" id="power"><div id="charge"></div><span><i data-icon="bolt"></i><b>Nitro</b><kbd>Space</kbd></span></button>
+    <button class="steer" data-go="right" aria-label="Steer right"><i data-icon="arrow"></i></button>
+   </div>
+  </div>
+ </section>
+ <section id="overlay" hidden><article id="panel" role="dialog" aria-modal="true" aria-labelledby="heading"></article></section>
+ <div id="notice" role="status" hidden></div>
+</main>
+<noscript>Enable JavaScript to play Escape City.</noscript>
+</body>
+</html>
