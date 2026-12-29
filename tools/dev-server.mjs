@@ -14,7 +14,8 @@ import { dirname, extname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const webRoot = resolve(projectRoot, 'web');
+const hosted = process.argv.includes('--site');
+const webRoot = resolve(projectRoot, hosted ? 'site' : 'web');
 const port = Number(process.env.PORT || 8000);
 const host = '127.0.0.1';
 
@@ -38,8 +39,8 @@ const contentTypes = {
 
 const server = createServer(async (request, response) => {
   // Only the optional private-room endpoint uses a server. Other routes stay static.
-  if (request.url === '/_city/v1' && request.method === 'POST') {
-    const { default: room } = await import('../api/room.mjs');
+  if ((request.url === '/_city/v1' && request.method === 'POST') || (hosted && request.url === '/api/room')) {
+    const { default: room } = hosted ? await import('../site/api/room.mjs') : await import('../api/room.mjs');
     return room(request, response);
   }
   if (request.method !== 'GET' && request.method !== 'HEAD') {
@@ -61,9 +62,14 @@ const server = createServer(async (request, response) => {
       return;
     }
 
+    if (hosted && (filePath.startsWith(resolve(webRoot, 'api') + sep) || filePath === resolve(webRoot, 'vercel.json'))) {
+      response.writeHead(404);
+      response.end('Not found');
+      return;
+    }
     const bytes = await readFile(filePath);
     const contentType = contentTypes[extname(filePath)] || 'application/octet-stream';
-    response.writeHead(200, { 'Content-Type': contentType });
+    response.writeHead(200, { 'Content-Type': contentType, 'Content-Length': bytes.length });
     response.end(request.method === 'HEAD' ? undefined : bytes);
   } catch (error) {
     const status = error.code === 'ENOENT' || error.code === 'EISDIR' ? 404 : 400;

@@ -4,7 +4,7 @@
 const vm = require('node:vm'),
   fs = require('node:fs'),
   path = require('node:path');
-function testWorld(base) {
+function testWorld(base, routes = false) {
   const manifest = fs.existsSync(path.join(base, 'career.html')) ? 'career.html' : 'index.html';
   const read = (f) => fs.readFileSync(path.join(base, f), 'utf8');
   const node = {
@@ -65,7 +65,14 @@ function testWorld(base) {
       )
         continue;
     }
-    run(read(file), file);
+    // The hosted page references two Blob scripts. Their audited copies also ship with City Life.
+    const localCopy = src.startsWith('https://') && ['holdings-pack-pump-2426.js', 'fuel-experience.js'].includes(file);
+    let source = read(localCopy ? 'city-life/' + file : file);
+    // Allow the route fixtures to inspect station itineraries only inside this VM.
+    if (routes && (file === 'station.js' || file.startsWith('ecd-station-'))) {
+      source = source.replace('return {near,clock,mesh', 'return {itinerary,pose,doorTime,near,clock,mesh');
+    }
+    run(source, file);
   }
   run(`function car(x=3,z=10,yaw=0,index=0,traffic=false){
  const events=[],g=new Cruise(index,(k,v)=>events.push([k,v]));
@@ -75,7 +82,9 @@ function testWorld(base) {
 }
 const steps=(g,n)=>{for(let i=0;i<n;i++)g.step(1/60)}`);
 
-  const results = run('(' + scenarios.toString() + ')()');
+  const suite = routes ? require('./hosted-routes.cjs') : scenarios;
+  const results = run('(' + suite.toString() + ')()');
+  if (routes && results.passed.length + results.failed.length !== 139) throw new Error('Incomplete route coverage');
   console.log(
     base + ': ' + results.passed.length + ' passed, ' + results.failed.length + ' failed',
   );
@@ -392,5 +401,9 @@ function scenarios() {
       });
   return { failed, passed };
 }
-for (const base of process.argv.length > 2 ? process.argv.slice(2) : ['web', 'web/city-life'])
-  testWorld(base);
+if (process.argv[2] === '--routes') {
+  testWorld(process.argv[3] || 'site', true);
+} else {
+  for (const base of process.argv.length > 2 ? process.argv.slice(2) : ['web', 'web/city-life'])
+    testWorld(base);
+}
