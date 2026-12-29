@@ -1,0 +1,45 @@
+name: Escape City Drift Trailer Part 1
+on:
+  push:
+    branches: [trailer-part-1-recording]
+    paths:
+      - '.github/workflows/trailer-part1.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  record-and-publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout isolated trailer branch
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Set up Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Install recording dependencies
+        run: |
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install --with-deps chromium
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+      - name: Record actual new gameplay (do not check existing videos)
+        run: node tools/trailer/record-part1.mjs
+      - name: Encode and verify 4-minute MP4
+        run: bash tools/trailer/encode-part1.sh
+      - name: Archive finished trailer
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: escape-city-drift-trailer-part-1
+          path: |
+            trailer-output/escape-city-drift-trailer-part-1.mp4
+            trailer-output/capture-report.json
+          retention-days: 30
+      - name: Publish video as a downloadable release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view trailer-part-1 --json tagName >/dev/null 2>&1 || gh release create trailer-part-1 --target "$GITHUB_SHA" --title 'Escape City Drift — Trailer Part 1: City Driving & Core Gameplay' --notes 'Four-minute newly recorded gameplay trailer. Developed by Syed Abdul Samad Ahsan. Launch Date Coming Soon.'
+          gh release upload trailer-part-1 trailer-output/escape-city-drift-trailer-part-1.mp4 --clobber
