@@ -643,35 +643,78 @@ globalThis.Trips = (() => {
       return false;
     }
     if (action === 'car' && (!model(index) || !save.owned?.includes(index))) return false;
-    if (action !== 'car') {
-      if (!(save.money >= 5)) {
-        t.toast('You need 5 credits');
-        return false;
-      }
-      save.money -= 5;
+    if (action !== 'car' && !(save.money >= 5)) {
+      t.toast('You need 5 credits');
+      return false;
     }
+    // These profile and simulation fields must either all commit or all roll back.
+    const before = [];
+    function remember(target, ...keys) {
+      for (const key of keys)
+        before.push([target, key, target[key], Object.prototype.hasOwnProperty.call(target, key)]);
+    }
+    remember(save, 'money', 'car', 'trip', 'paints');
+    remember(
+      g,
+      'car',
+      'bodyType',
+      'paint',
+      'cosmeticDamage',
+      'wear',
+      'temp',
+      'fuelId',
+      'tankSpec',
+      'tank',
+    );
+    remember(t, 'garage', 'fuel', 'empty', 'lastDist', 'lastSaved', 'nextSave');
+    let message, restoreParked;
+    if (action !== 'car') save.money -= 5;
     if (action === 'repair') {
       g.cosmeticDamage = 0;
-      t.toast('Bodywork restored · −5 cr');
+      message = 'Bodywork restored · −5 cr';
     }
     if (action === 'repair' && g.world) g.wear = g.temp = 0;
     if (action === 'paint') {
       g.paint = index;
-      if (!Array.isArray(save.paints)) save.paints = [];
+      save.paints = Array.isArray(save.paints) ? save.paints.slice() : [];
       if (save.owned?.includes(g.car) && g.bodyType === 'car') save.paints[g.car] = index;
-      t.toast('Paint applied · −5 cr');
+      message = 'Paint applied · −5 cr';
     }
-
     if (action === 'car') {
+      // Fuel.collect can create a tank and remove the owned car from the street.
+      const id = 'own:' + index,
+        parked = g.life?.parked || [],
+        slot = parked.findIndex((v) => v.fuelId === id);
+      if (slot >= 0) {
+        const vehicle = parked[slot];
+        restoreParked = () => parked.splice(slot, 0, vehicle);
+      }
+      remember(save.fuelBook.tanks, id);
+      t.garage = t.garage.slice();
       if (g.bodyType === 'car') t.garage[g.car] = g.cosmeticDamage;
       g.cosmeticDamage = t.garage[index];
       g.car = save.car = index;
       g.bodyType = 'car';
-      Fuel.collect(g, 'own:' + index);
+      Fuel.collect(g, id);
       g.paint = model(save.paints?.[index]) ? save.paints[index] : undefined;
-      t.toast('Garage car selected');
+      message = 'Garage car selected';
     }
-    snapshot(g);
+    let saved = false;
+    try {
+      saved = snapshot(g) !== false;
+    } catch (error) {
+      console.warn('Garage save failed', error);
+    }
+    if (!saved) {
+      for (const [target, key, value, owned] of before) {
+        if (owned) target[key] = value;
+        else delete target[key];
+      }
+      restoreParked?.();
+      t.toast('Garage unchanged · Check storage or reload the latest save');
+      return false;
+    }
+    t.toast(message);
     return true;
   }
   // The rider waits at the kerb. Approach the nearer rear door and walk

@@ -220,6 +220,112 @@ function scenarios() {
         return j.reward;
       });
     }
+  for (const world of [false, true])
+    for (const action of ['repair', 'paint', 'car']) {
+      check('Garage save and retry ' + action + ' world=' + world, () => {
+        const g = car(-75.5, 54),
+          save = trip(g, world),
+          t = g.trip;
+        g.settings.fuel = true;
+        g.cosmeticDamage = 2;
+        if (world) {
+          g.wear = 0.4;
+          g.temp = 0.7;
+          save.paints = [1, 3];
+          g.paint = 1;
+          save.fuelBook.tanks['own:1'] = { l: 12 };
+        }
+        Trips.select(g, 'supply');
+        const parked = g.life.parked,
+          vehicle = { fuelId: 'own:1', x: 16, z: 4, yaw: 0 };
+        parked.push({ fuelId: 'p:1', x: 16, z: 18, yaw: 0 }, vehicle, {
+          fuelId: 'p:2',
+          x: 16,
+          z: 26,
+          yaw: 0,
+        });
+        const read = () =>
+          JSON.stringify([
+            save,
+            g.car,
+            g.bodyType,
+            g.paint,
+            g.cosmeticDamage,
+            g.wear,
+            g.temp,
+            g.fuelId,
+            g.tank,
+            g.tankSpec,
+            t.garage,
+            t.fuel,
+            t.empty,
+            t.lastDist,
+            t.nextSave,
+            t.lastSaved,
+            parked,
+          ]);
+        const before = read(),
+          previous = { snapshot: save.trip, tank: g.tank, garage: t.garage, paints: save.paints };
+        let writes = 0,
+          saved;
+        t.persist = () => {
+          writes++;
+          if (!g.saves) return false;
+          saved = structuredClone(save);
+          return true;
+        };
+        g.t += 2;
+        g.saves = false;
+        const request = () => Trips.service(g, action, action === 'car' ? 1 : 2);
+        const count = g.messages.length;
+        ok(!request() && writes === 1, 'rejected storage accepted');
+        ok(
+          read() === before &&
+            g.tank === previous.tank &&
+            save.trip === previous.snapshot &&
+            save.paints === previous.paints &&
+            t.garage === previous.garage,
+          'side effects',
+        );
+        ok(
+          parked === g.life.parked &&
+            parked[1] === vehicle &&
+            g.messages.length === count + 1 &&
+            g.messages.at(-1).includes('Garage unchanged'),
+          'parking or toast',
+        );
+        g.saves = true;
+        ok(
+          request() &&
+            writes === 2 &&
+            saved.trip.id === 'supply' &&
+            saved.money === (action === 'car' ? 40 : 35),
+          'retry not saved',
+        );
+        ok(parked.includes(vehicle) === (action !== 'car'), 'owned car duplication');
+        if (action === 'repair')
+          ok(saved.trip.condition === 0 && (!world || (!g.temp && !g.wear)), 'repair');
+        if (action === 'paint') ok(saved.trip.paint === 2 && saved.paints[0] === 2, 'paint');
+        if (action === 'car')
+          ok(
+            saved.trip.car === 1 &&
+              g.tank === save.fuelBook.tanks['own:1'] &&
+              (!world || g.tank.l === 12),
+            'tank',
+          );
+        const resumed = car();
+        if (world) OpenWorld.configure(resumed, saved);
+        Trips.start(resumed, saved, true);
+        ok(
+          resumed.trip.id === 'supply' &&
+            resumed.car === g.car &&
+            resumed.paint === g.paint &&
+            resumed.cosmeticDamage === g.cosmeticDamage &&
+            resumed.tank.l === g.tank.l,
+          'resume',
+        );
+      });
+    }
   for (const job of [...Trips.jobs, ...Career.contracts])
     check('Delivery ' + job.id, () => {
       const g = car(),
