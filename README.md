@@ -1,8 +1,31 @@
-# Escape City Drift — beginner-friendly source code
+# Escape City Drift
 
-Escape City Drift is an HTML5 driving game written in **JavaScript, HTML and CSS**.
-You can run it locally for free. No Docker, database, API key or build step is needed.
+## Run the reviewed game
 
+Use Node.js 24 and a current browser. Start in the directory that contains this README. No dependency installation, API key or Vercel account is needed to play locally.
+
+~~~sh
+npm start
+~~~
+
+Open **http://127.0.0.1:8042/** for the 2.4.27 game. Press Ctrl+C to stop the server. Use **Play** to try Sunset Bay or **Stunts · Rivals · Career** to enter City Life. The two external gameplay scripts use matching local copies during local development. The hosted files stay intact.
+
+For the earlier 2.4.19 game, run `npm run start:legacy` and visit **http://127.0.0.1:8000/**. Keep the same hostname and port when returning to a local profile. Player progress stays with the browser origin.
+
+- [Review, release differences and handoff guide](docs/RELEASE_REVIEW.md)
+- [Separate Test game](https://escape-city-drift-test.vercel.app/)
+- [Draft pull request #5](https://github.com/AbdulSamadAhsan/EscapeCity/pull/5)
+
+## Get the review branch
+
+~~~sh
+git clone --depth 1 --branch release/live-2.4.27-review https://github.com/AbdulSamadAhsan/EscapeCity.git
+cd EscapeCity
+npm run test:site
+npm start
+~~~
+
+If you use GitHub’s Download ZIP option, extract the entire branch before starting. The full checkout includes large historical downloads and video files. Use a local web server to load the game.
 
 ## City Life Career
 
@@ -14,8 +37,7 @@ progress and challenges stay in the original game. A fresh career starts with
 stop at the marker and use the action button or Y. Press O or tap the career
 panel to return to the menu. Exit returns to the main game.
 
-Use `npm start` for solo play or private rooms. The Python static server supports
-solo play only. Room state is held in memory, so a restart or change of server
+Use `npm start` for solo play or private rooms. Room state is held in memory, so a restart or change of server
 can end a room. Progress stays on the current browser and site.
 
 The original engine is 2.4.19. The optional mode in `web/city-life/` uses an
@@ -32,62 +54,13 @@ node QA/city-life/phase2.cjs
 node --test QA/city-life/network-test.mjs QA/city-life/preview-test.mjs
 ~~~
 
-## 1. Clone the project
+## Understand the code
 
-First install [Git](https://git-scm.com/downloads) and either
-[Node.js](https://nodejs.org/en/download) (recommended, version 18 or newer)
-or [Python](https://www.python.org/downloads/).
-
-Open **PowerShell** on Windows 11, or a terminal on macOS/Linux:
-
-~~~powershell
-git clone https://github.com/AbdulSamadAhsan/EscapeCity.git
-cd EscapeCity
-~~~
-
-## 2. Run the game
-
-**Option A — Node.js, recommended**
-
-~~~powershell
-node tools/dev-server.mjs
-~~~
-
-**Option B — Python on Windows**
-
-~~~powershell
-py -m http.server 8000 --directory web
-~~~
-
-**Option C — Python on macOS or Linux**
-
-~~~bash
-python3 -m http.server 8000 --directory web
-~~~
-
-Then visit **http://localhost:8000** in Chrome or another modern browser.
-Stop the server by pressing **Ctrl + C**.
-
-Do **not** open `web/index.html` directly with `file://`. Running a local web
-server keeps scripts and browser resources on a consistent origin.
-
-### If a command does not work
-
-- `git is not recognized`: install Git, reopen PowerShell and retry.
-- `node is not recognized`: install Node.js, reopen the terminal, then run `node -v`.
-- `py is not recognized`: use Node.js or install Python with the launcher.
-- `Address already in use`: stop the existing server or run
-  `PORT=8001 node tools/dev-server.mjs` on macOS/Linux; on Windows PowerShell use
-  `$env:PORT=8001; node tools/dev-server.mjs`.
-- If assets appear stale, reload with **Ctrl + Shift + R**.
-
-## 3. Understand the code
-
-Start here: **[Beginner's code tour](docs/CODE_GUIDE.md)**.
+The reviewed runtime lives in `site/`. Start with `site/index.html` to see its script order. The [beginner code guide](docs/CODE_GUIDE.md) and the following table describe the earlier readable source in `web/`. Editing that earlier source alone will not update the active 2.4.27 bundles.
 
 | File or folder | What it does |
 |---|---|
-| `web/index.html` | Game screen and buttons; loads scripts in a required order |
+| `web/index.html` | Game screen, buttons and script order |
 | `web/style.css` | Visual layout, controls and responsive styling |
 | `web/game.js` | Main menus, input handling, game states and animation loop |
 | `web/engine.js` | Courses, cars, driving rules and the race simulation |
@@ -103,53 +76,13 @@ Start here: **[Beginner's code tour](docs/CODE_GUIDE.md)**.
 Other feature modules (fuel, tolls, weather, mirrors, gears, parking, etc.)
 are documented in the code tour and their own header comments.
 
-**Important:** The browser uses ordinary HTML script tags and globals such as
-`Chase`, `Stage` and `cityHost`, **not** ES module imports. Changing the script
-order may break dependencies. The readability changes use consistent formatting,
-comments and documentation rather than rewriting the physics algorithms.
+## Check both versions
 
-## 4. Run the automated checks
-
-Requires Node.js (no `npm install` needed):
-
-~~~powershell
+~~~sh
+npm run test:site
 npm test
 ~~~
 
-The tests check JavaScript syntax and existing race, vehicle, saving,
-police, highway, fuel and related scenarios. To run a single suite:
+The first command checks the 2.4.27 snapshot and the second runs the earlier game tests. Both run without an install. For optional source formatting tools use `npm ci` followed by `npm run format:check`. Do not reformat the captured distribution.
 
-~~~powershell
-node QA/regression.cjs
-node QA/features.cjs
-node QA/races.cjs
-~~~
-
-### Optional: format or inspect the JavaScript style
-
-Only the formatting tool requires installation:
-
-~~~powershell
-npm install
-npm run format:check
-~~~
-
-When editing files, run `npm run format` to format JavaScript and run
-`npm test` before committing.
-
-## 5. Update your clone
-
-~~~powershell
-git pull origin main
-~~~
-
-To contribute, create your own feature branch, make one small change,
-run the tests and review the game in a browser before creating a pull request.
-
-## Existing gameplay documentation
-
-Detailed game behavior and test notes from the earlier README are kept in
-[docs/FEATURE_NOTES.md](docs/FEATURE_NOTES.md).
-
-APK files and hosted download archives are managed separately from the source
-in this repository. **Cloning the code runs the browser game, not an Android APK.**
+The existing [feature notes](docs/FEATURE_NOTES.md) describe earlier game behavior. The repository includes compiled APKs and historical downloads. It does not include an Android signing key or a verified native rebuild pipeline.
