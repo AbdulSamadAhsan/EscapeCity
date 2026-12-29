@@ -1743,7 +1743,7 @@ document.addEventListener('keydown',e=>{
  }
  if(e.repeat)return;
  if(k==='Escape'||k==='KeyP'){
-  e.preventDefault();if(scene==='race')pause();else if(scene==='viewchoice')action('keepthree');else if(scene==='pause')resume();else if(scene==='drive')panel.querySelector('[data-go=back]').click();else if(['dashboard','taxi','desk','settings','realism','planner','service','career','city','racegoals'].includes(scene))action('back');else if(scene!=='home')menu();
+  e.preventDefault();if(scene==='race')pause();else if(scene==='viewchoice')action('keepthree');else if(scene==='pause')resume();else if(scene==='drive')panel.querySelector('[data-go=back]').click();else if(['dashboard','taxi','desk','settings','realism','planner','service','career','city','railway','racegoals'].includes(scene))action('back');else if(scene!=='home')menu();
  }else if(k==='KeyM')action('audio');
  else if(k==='KeyF'&&!host.portal&&document.fullscreenEnabled)action('fullscreen');
  else if((k==='Enter'||k==='Space')&&scene==='home'&&!e.target.closest('button')){e.preventDefault();start()}

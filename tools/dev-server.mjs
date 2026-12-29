@@ -14,8 +14,10 @@ import { dirname, extname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const webRoot = resolve(projectRoot, 'web');
-const port = Number(process.env.PORT || 8000);
+const hosted = !process.argv.includes('--legacy');
+const webRoot = resolve(projectRoot, hosted ? 'site' : 'web');
+// Separate local origins prevent writes to the earlier version's local profile.
+const port = Number(process.env.PORT || (hosted ? 8042 : 8000));
 const host = '127.0.0.1';
 
 const contentTypes = {
@@ -38,8 +40,8 @@ const contentTypes = {
 
 const server = createServer(async (request, response) => {
   // Only the optional private-room endpoint uses a server. Other routes stay static.
-  if (request.url === '/_city/v1' && request.method === 'POST') {
-    const { default: room } = await import('../api/room.mjs');
+  if ((request.url === '/_city/v1' && request.method === 'POST') || (hosted && request.url === '/api/room')) {
+    const { default: room } = hosted ? await import('../site/api/room.mjs') : await import('../api/room.mjs');
     return room(request, response);
   }
   if (request.method !== 'GET' && request.method !== 'HEAD') {
@@ -61,9 +63,22 @@ const server = createServer(async (request, response) => {
       return;
     }
 
-    const bytes = await readFile(filePath);
+    if (hosted && (filePath.startsWith(resolve(webRoot, 'api') + sep) || filePath === resolve(webRoot, 'vercel.json'))) {
+      response.writeHead(404);
+      response.end('Not found');
+      return;
+    }
+    let bytes = await readFile(filePath);
+    if (hosted && ['index.html', 'crazygames.html'].includes(requestedFile.slice(1))) {
+      // The hosted originals stay untouched. Use the identical copies in this checkout
+      // for local play and skip the deployment-only feedback widget.
+      const localHtml = bytes.toString('utf8')
+        .replace(/src="https:\/\/oorkgpe7vvrbkp97\.public\.blob\.vercel-storage\.com\/escape-city-drift\/source\/v2\.4\.26\/(holdings-pack-pump-2426|fuel-experience)\.js"/g, 'src="city-life/$1.js"')
+        .replace(/<script [^>]*src="https:\/\/vercel\.live\/_next-live\/feedback\/feedback\.js"><\/script>/g, '');
+      bytes = Buffer.from(localHtml);
+    }
     const contentType = contentTypes[extname(filePath)] || 'application/octet-stream';
-    response.writeHead(200, { 'Content-Type': contentType });
+    response.writeHead(200, { 'Content-Type': contentType, 'Content-Length': bytes.length });
     response.end(request.method === 'HEAD' ? undefined : bytes);
   } catch (error) {
     const status = error.code === 'ENOENT' || error.code === 'EISDIR' ? 404 : 400;

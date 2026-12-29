@@ -1,0 +1,18 @@
+#roadside{position:absolute;top:25%;left:50%;transform:translateX(-50%);width:min(340px,56vw);box-sizing:border-box;z-index:8;text-align:center;color:white;padding:13px 15px;border-radius:14px;border:1px solid #b5d1ff66;background:linear-gradient(125deg,#102445f7,#17152af7);box-shadow:0 6px 24px #0a0d244d;pointer-events:none;font:600 15px/1.3 system-ui,sans-serif}
+#roadside:before{content:'';position:absolute;top:-2px;left:26%;width:48%;height:4px;background:linear-gradient(90deg,#46bfff 48%,transparent 48% 52%,#ff5364 52%);border-radius:4px}
+#roadside strong,#roadside span,#roadside small{display:block}
+#roadside small{font-size:10px;letter-spacing:1.1px;color:#90e8ff}
+#roadside strong{margin:5px 0 3px;font-size:18px}
+#roadside span{color:#cdd8ec;font-size:13px}
+#roadside button{pointer-events:auto;background:#ffdc72;color:#161e38;font:bold 14px system-ui;border-radius:8px;margin:9px auto 0;min-height:40px;padding:6px 18px;touch-action:manipulation}
+#roadside button:focus-visible{outline:3px solid white}
+@media(max-height:500px){#roadside{top:22%;padding:7px;width:min(308px,49vw)}#roadside strong{font-size:15px;margin:2px 0}#roadside small{font-size:9px}#roadside span{font-size:12px}#roadside button{margin-top:5px;min-height:36px}}
+@media(orientation:portrait){#roadside{top:32%;width:80vw}}
+#cityRoom{display:block;width:100%;height:auto;border-radius:12px;margin:8px 0}
+@media(max-width:740px){#carTools{flex-wrap:wrap;max-width:min(63vw,300px);height:auto;min-height:var(--tools)}#carTools button{min-height:34px}}
+@media(orientation:landscape){#roadside{left:22%;width:min(325px,38vw);top:26%}}@media(orientation:landscape) and (max-height:500px){#roadside{top:24%;left:21%;width:39vw}}
+
+.badgeCard,.slip{padding:12px 16px;margin:9px auto;text-align:left;border:1px solid #71bfe050;border-radius:12px;background:#101933;color:#f5fbff}
+.badgeCard{background:linear-gradient(118deg,#103f62,#181635);border-left:4px solid #5be8fb}
+.badgeCard strong,.slip small{display:block;margin:5px 0}
+.badgeCard small,.slip b{color:#80ecff;letter-spacing:.04em}

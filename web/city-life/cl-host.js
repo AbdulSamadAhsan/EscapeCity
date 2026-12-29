@@ -9,7 +9,7 @@ function decode(raw){
  if(!data||typeof data!=='object'||Array.isArray(data))throw Error('Unreadable profile');
  return data;
 }
-let readFailed=false,lastRaw;
+let readFailed=false,lastRaw,validRaw;
 let sdk,store,playing=false,reported=false,lastStop=-Infinity,restart,muted=false,started=false;
 function report(name,...args){
  try{sdk?.game?.[name]?.(...args)?.catch?.(()=>{})}catch{}
@@ -71,11 +71,15 @@ window.cityHost={
  load(){
    try{
      lastRaw=(store||localStorage).getItem(key)??null;
+     // Compare against the actual primary, but migrate only a decoded profile.
+     recovered=false;
+     validRaw=lastRaw;
      let data;
-     try{data=lastRaw===null?{}:decode(lastRaw)}
+     try{data=decode(lastRaw)}
      catch{
-       data=decode((store||localStorage).getItem(backupKey));
-       recovered=true;
+       validRaw=(store||localStorage).getItem(backupKey)??null;
+       data=lastRaw===null&&validRaw===null?{}:decode(validRaw);
+       recovered=validRaw!==null;
      }
      readFailed=false;return data;
    }catch{readFailed=true;return memory.save||{}}
@@ -84,12 +88,12 @@ window.cityHost={
    try{
      const db=store||localStorage,backup=key+'.before-world.1',raw=db.getItem(key);
      if(readFailed||(raw??null)!==lastRaw)return false;
-     if(raw!=null&&db.getItem(backup)==null){
-       db.setItem(backup,raw);
-       if(db.getItem(backup)!==raw)return false;
+     if(validRaw!=null&&db.getItem(backup)==null){
+       db.setItem(backup,validRaw);
+       if(db.getItem(backup)!==validRaw)return false;
      }
      const json=JSON.stringify(data);
-     db.setItem(key,json);lastRaw=json;memory.save=data;
+     db.setItem(key,json);lastRaw=validRaw=json;memory.save=data;
      try{db.setItem(backupKey,json)}catch{}
      return true;
    }catch{return false}
@@ -100,12 +104,12 @@ window.cityHost={
    try{
      const db=store||localStorage;
      if((db.getItem(key)??null)!==lastRaw)return false;
-     if(data.fuelBook&&lastRaw&&!db.getItem(key+'.before-fuel.1')&&!JSON.parse(lastRaw).fuelBook){
-       db.setItem(key+'.before-fuel.1',lastRaw);
+     if(data.fuelBook&&validRaw&&!db.getItem(key+'.before-fuel.1')&&!JSON.parse(validRaw).fuelBook){
+       db.setItem(key+'.before-fuel.1',validRaw);
      }
      const json=JSON.stringify(data);
      if(json===lastRaw)return true;
-     db.setItem(key,json);lastRaw=json;
+     db.setItem(key,json);lastRaw=validRaw=json;
      try{db.setItem(backupKey,json)}catch{}
      return true;
    }catch{return false}

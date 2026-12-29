@@ -643,35 +643,78 @@ globalThis.Trips = (() => {
       return false;
     }
     if (action === 'car' && (!model(index) || !save.owned?.includes(index))) return false;
-    if (action !== 'car') {
-      if (!(save.money >= 5)) {
-        t.toast('You need 5 credits');
-        return false;
-      }
-      save.money -= 5;
+    if (action !== 'car' && !(save.money >= 5)) {
+      t.toast('You need 5 credits');
+      return false;
     }
+    // These profile and simulation fields must either all commit or all roll back.
+    const before = [];
+    function remember(target, ...keys) {
+      for (const key of keys)
+        before.push([target, key, target[key], Object.prototype.hasOwnProperty.call(target, key)]);
+    }
+    remember(save, 'money', 'car', 'trip', 'paints');
+    remember(
+      g,
+      'car',
+      'bodyType',
+      'paint',
+      'cosmeticDamage',
+      'wear',
+      'temp',
+      'fuelId',
+      'tankSpec',
+      'tank',
+    );
+    remember(t, 'garage', 'fuel', 'empty', 'lastDist', 'lastSaved', 'nextSave');
+    let message, restoreParked;
+    if (action !== 'car') save.money -= 5;
     if (action === 'repair') {
       g.cosmeticDamage = 0;
-      t.toast('Bodywork restored · −5 cr');
+      message = 'Bodywork restored · −5 cr';
     }
     if (action === 'repair' && g.world) g.wear = g.temp = 0;
     if (action === 'paint') {
       g.paint = index;
-      if (!Array.isArray(save.paints)) save.paints = [];
+      save.paints = Array.isArray(save.paints) ? save.paints.slice() : [];
       if (save.owned?.includes(g.car) && g.bodyType === 'car') save.paints[g.car] = index;
-      t.toast('Paint applied · −5 cr');
+      message = 'Paint applied · −5 cr';
     }
-
     if (action === 'car') {
+      // Fuel.collect can create a tank and remove the owned car from the street.
+      const id = 'own:' + index,
+        parked = g.life?.parked || [],
+        slot = parked.findIndex((v) => v.fuelId === id);
+      if (slot >= 0) {
+        const vehicle = parked[slot];
+        restoreParked = () => parked.splice(slot, 0, vehicle);
+      }
+      remember(save.fuelBook.tanks, id);
+      t.garage = t.garage.slice();
       if (g.bodyType === 'car') t.garage[g.car] = g.cosmeticDamage;
       g.cosmeticDamage = t.garage[index];
       g.car = save.car = index;
       g.bodyType = 'car';
-      Fuel.collect(g, 'own:' + index);
+      Fuel.collect(g, id);
       g.paint = model(save.paints?.[index]) ? save.paints[index] : undefined;
-      t.toast('Garage car selected');
+      message = 'Garage car selected';
     }
-    snapshot(g);
+    let saved = false;
+    try {
+      saved = snapshot(g) !== false;
+    } catch (error) {
+      console.warn('Garage save failed', error);
+    }
+    if (!saved) {
+      for (const [target, key, value, owned] of before) {
+        if (owned) target[key] = value;
+        else delete target[key];
+      }
+      restoreParked?.();
+      t.toast('Garage unchanged · Check storage or reload the latest save');
+      return false;
+    }
+    t.toast(message);
     return true;
   }
   // The rider waits at the kerb. Approach the nearer rear door and walk
@@ -749,6 +792,7 @@ globalThis.Trips = (() => {
       t.toast((t.job.passenger ? 'Passenger aboard' : 'Cargo loaded') + ' · ' + t.goal.name);
       return;
     }
+    const previousParking = save.parkingComplete;
     if (t.job) {
       const clean = t.clean,
         onTime = t.elapsed <= t.job.limit;
@@ -761,7 +805,7 @@ globalThis.Trips = (() => {
         (clean ? ' · Clean' : '') +
         (onTime ? ' · On time' : '');
     } else if (t.bay) {
-      if (!Array.isArray(save.parkingComplete)) save.parkingComplete = [];
+      save.parkingComplete = Array.isArray(previousParking) ? previousParking.slice() : [];
       if (!save.parkingComplete.includes(t.id)) {
         save.parkingComplete.push(t.id);
         credits = 10;
@@ -772,10 +816,18 @@ globalThis.Trips = (() => {
       arrived = t.id;
     // Commit the cleared objective, wallet and work history in one profile write.
     // On failure retain the loaded contract, with no in-memory payout.
-    const before = t.job?.rule
-      ? { money: save.money, career: save.world.career, trip: save.trip, id: t.id }
+    const before = t.job || t.bay
+      ? {
+          money: save.money,
+          career: save.world?.career,
+          trip: save.trip,
+          id: t.id,
+          stage: t.stage,
+          reverseMeters: t.reverseMeters,
+          forwardMeters: t.forwardMeters,
+        }
       : null;
-    if (before && save.world.career) save.world.career = structuredClone(save.world.career);
+    if (t.job?.rule && save.world.career) save.world.career = structuredClone(save.world.career);
     if (t.job?.rule) {
       const result = Career.complete(t, credits);
       credits = result.credits;
@@ -801,11 +853,17 @@ globalThis.Trips = (() => {
     }
     if (persisted === false && before) {
       save.money = before.money;
-      save.world.career = before.career;
+      if (save.world && save.world.career !== before.career) save.world.career = before.career;
+      if (parked) {
+        if (previousParking === undefined) delete save.parkingComplete;
+        else save.parkingComplete = previousParking;
+      }
       save.trip = before.trip;
       t.id = before.id;
-      t.stage = 1;
+      t.stage = before.stage;
       setup(g);
+      t.reverseMeters = before.reverseMeters;
+      t.forwardMeters = before.forwardMeters;
       t.retryAt = g.t + 5;
       t.toast('Reward pending · Check storage and stop here again');
       return;
