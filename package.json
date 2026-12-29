@@ -1,16 +1,17 @@
 {
   "name": "escape-city-drift",
-  "version": "2.4.19",
+  "version": "2.4.27",
   "private": true,
-  "description": "Readable HTML5 driving game. No build step or paid services required to play.",
+  "description": "Escape City Drift 2.4.27 with the original 2.4.19 source and local regression tests.",
   "scripts": {
     "start": "node tools/dev-server.mjs",
     "test": "node tools/check-js.cjs && node QA/regression.cjs && node QA/features.cjs && node QA/races.cjs && node QA/save-recovery.cjs && node QA/world-regression.cjs",
     "format": "prettier --write \"web/*.js\"",
     "format:check": "prettier --check \"web/*.js\"",
     "ast:check": "node tools/check-ast.cjs",
-    "start:site": "node tools/dev-server.mjs --site",
-    "test:site": "node tools/build-room.mjs --check && node QA/check-site.mjs && node QA/hosted-modes.cjs && node QA/world-regression.cjs site site/city-life && node QA/world-regression.cjs --routes site && node QA/hosted-races.cjs && node QA/hosted-tours.cjs && node QA/hosted-api.test.mjs"
+    "start:site": "node tools/dev-server.mjs",
+    "test:site": "node tools/build-room.mjs --check && node QA/check-site.mjs && node QA/hosted-modes.cjs && node QA/world-regression.cjs site site/city-life && node QA/world-regression.cjs --routes site && node QA/hosted-races.cjs && node QA/hosted-tours.cjs && node QA/city-life/profile.cjs site/city-life && node QA/city-life/jobs.cjs site/city-life && node QA/city-life/phase2.cjs site/city-life && node QA/hosted-api.test.mjs",
+    "start:legacy": "node tools/dev-server.mjs --legacy"
   },
   "devDependencies": {
     "prettier": "3.6.2",
