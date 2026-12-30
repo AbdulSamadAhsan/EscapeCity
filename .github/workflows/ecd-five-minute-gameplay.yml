@@ -26,21 +26,29 @@ jobs:
           ffprobe -hide_banner -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 site/Escape-City-Drift-Launch-Tour.mp4
           duration=$(ffprobe -v error -show_entries format=duration -of csv=p=0 site/Escape-City-Drift-Launch-Tour.mp4)
           awk -v dur="$duration" 'BEGIN { if (dur < 300) { print "Gameplay source shorter than 300 seconds"; exit 1 } }'
-      - name: Edit an exact five-minute gameplay recording
+      - name: Edit clean exactly 5-minute gameplay video
         run: |
           set -euo pipefail
           mkdir -p output
           src="site/Escape-City-Drift-Launch-Tour.mp4"
           dst="output/Escape-City-Drift-5-Minute-Gameplay.mp4"
-          font="/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
-          banner="between(t,0,7)+between(t,290,300)"
-          vf="drawbox=x=0:y=ih-138:w=iw:h=138:color=black@0.68:t=fill:enable='$banner'"
-          vf="$vf,drawtext=fontfile=$font:text='ESCAPE CITY DRIFT':fontcolor=white:fontsize=33:x=(w-text_w)/2:y=h-130:enable='$banner'"
-          vf="$vf,drawtext=fontfile=$font:text='Developed by Syed Abdul Samad Ahsan':fontcolor=white:fontsize=22:x=(w-text_w)/2:y=h-84:enable='$banner'"
-          vf="$vf,drawtext=fontfile=$font:text='Launch Date Coming Soon':fontcolor=white:fontsize=21:x=(w-text_w)/2:y=h-44:enable='$banner'"
-          ffmpeg -hide_banner -y -loglevel warning -i "$src" -vf "$vf" -t 300 -map 0:v:0 -map 0:a? -c:v libx264 -preset fast -crf 17 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart -metadata title="Escape City Drift - Five-Minute Gameplay" -metadata artist="Syed Abdul Samad Ahsan" "$dst"
+          cat > /tmp/ecd-video-filters.txt <<'FILTERS'
+          [0:v]format=yuv420p,drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf:text='ESCAPE CITY DRIFT':fontsize=54:fontcolor=white:x=(w-text_w)/2:y=445,drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf:text='FIVE-MINUTE GAMEPLAY':fontsize=31:fontcolor=0x61e5ff:x=(w-text_w)/2:y=526,drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf:text='Developed by Syed Abdul Samad Ahsan':fontsize=25:fontcolor=white:x=(w-text_w)/2:y=644[vintro];
+          [1:v]fps=20,scale=720:1280:flags=lanczos,trim=duration=292,setpts=PTS-STARTPTS,format=yuv420p[vbody];
+          [2:v]format=yuv420p,drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf:text='ESCAPE CITY DRIFT':fontsize=54:fontcolor=white:x=(w-text_w)/2:y=425,drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf:text='Developed by Syed Abdul Samad Ahsan':fontsize=25:fontcolor=white:x=(w-text_w)/2:y=527,drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf:text='Launch Date Coming Soon':fontsize=34:fontcolor=0x61e5ff:x=(w-text_w)/2:y=631[voutro];
+          [vintro][vbody][voutro]concat=n=3:v=1:a=0[v];
+          [3:a]asplit=2[blank0][blank2];
+          [blank0]atrim=duration=4,asetpts=PTS-STARTPTS[aintro];
+          [1:a]aresample=48000,atrim=duration=292,asetpts=PTS-STARTPTS[abody];
+          [blank2]atrim=duration=4,asetpts=PTS-STARTPTS[aoutro];
+          [aintro][abody][aoutro]concat=n=3:v=0:a=1[a]
+          FILTERS
+          ffmpeg -hide_banner -y -loglevel warning -f lavfi -t 4 -i "color=c=0x13112c:s=720x1280:r=20" -ss 12 -i "$src" -f lavfi -t 4 -i "color=c=0x13112c:s=720x1280:r=20" -f lavfi -t 300 -i "anullsrc=r=48000:cl=stereo" -filter_complex_script /tmp/ecd-video-filters.txt -map "[v]" -map "[a]" -t 300 -c:v libx264 -preset fast -crf 17 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart -metadata title="Escape City Drift - Five-Minute Gameplay" -metadata artist="Syed Abdul Samad Ahsan" "$dst"
           test -s "$dst"
-          ffprobe -hide_banner -v error -show_entries format=duration,size -of default=noprint_wrappers=1 "$dst"
+          duration=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$dst")
+          echo "Video duration: $duration"
+          awk -v dur="$duration" 'BEGIN { if (dur < 299.95 || dur > 300.05) { print "Incorrect duration"; exit 1 } }'
+          ffprobe -hide_banner -v error -show_entries stream=codec_name,codec_type,width,height -of default=noprint_wrappers=1 "$dst"
       - name: Upload the MP4 as a downloadable workflow artifact
         uses: actions/upload-artifact@v4
         with:
@@ -51,4 +59,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create media-ecd-5min-20261230 output/Escape-City-Drift-5-Minute-Gameplay.mp4 --target "$GITHUB_SHA" --title "Escape City Drift | 5-Minute Gameplay Video (Media Only)" --notes "Five-minute edited cut of existing real-gameplay tour footage, with developer credit and launch announcement. This is a media-only asset, not a new game version." --latest=false
+          gh release upload media-ecd-5min-20261230 output/Escape-City-Drift-5-Minute-Gameplay.mp4 --clobber
