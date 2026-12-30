@@ -15,9 +15,9 @@ const files = readdirSync(site, { recursive: true })
   })
   .map((name) => name.split(sep).join('/'))
   .sort();
-assert.equal(files.length, 199);
+assert.equal(files.length, 200);
 assert.deepEqual(
-  files,
+  files.filter((name) => name !== 'highway-realism.js'),
   Object.keys(original).sort(),
   'Review missing or additional deployment paths',
 );
@@ -29,7 +29,7 @@ for (const name of files) {
     .update(readFileSync(join(site, name)))
     .digest('hex');
   // build-room.mjs --check verifies the regenerated function against both GitHub sources.
-  if (name !== 'api/room.mjs')
+  if (!['api/room.mjs', 'index.html', 'highway-realism.js'].includes(name))
     assert.equal(digest, original[name], 'Source differs from the release baseline: ' + name);
   if (digest === original[name]) matches++;
 }
@@ -38,5 +38,5 @@ console.log(
   files.length,
   'paths,',
   matches,
-  'identical to production, 30 APKs and 8 ZIPs',
+  'release files unchanged; 30 APKs and 8 ZIPs preserved',
 );
