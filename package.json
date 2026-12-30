@@ -10,7 +10,7 @@
     "format:check": "prettier --check \"web/*.js\"",
     "ast:check": "node tools/check-ast.cjs",
     "start:site": "node tools/dev-server.mjs",
-    "test:site": "node tools/build-room.mjs --check && node QA/check-site.mjs && node QA/hosted-modes.cjs && node QA/world-regression.cjs site site/city-life && node QA/world-regression.cjs --routes site && node QA/hosted-races.cjs && node QA/hosted-tours.cjs && node QA/city-life/profile.cjs site/city-life && node QA/city-life/jobs.cjs site/city-life && node QA/city-life/phase2.cjs site/city-life && node QA/hosted-api.test.mjs",
+    "test:site": "node tools/build-room.mjs --check && node QA/check-site.mjs && node QA/hosted-modes.cjs && node QA/world-regression.cjs site site/city-life && node QA/world-regression.cjs --routes site && node QA/hosted-races.cjs && node QA/hosted-tours.cjs && node QA/city-life/profile.cjs site/city-life && node QA/city-life/jobs.cjs site/city-life && node QA/city-life/phase2.cjs site/city-life && node QA/hosted-api.test.mjs && node QA/hosted-highway-realism.cjs",
     "start:legacy": "node tools/dev-server.mjs --legacy"
   },
   "devDependencies": {
