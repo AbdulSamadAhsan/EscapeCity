@@ -2,7 +2,7 @@ const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('nod
 const mem=new Map();
 const logs=[];
 const ctx={window:{},localStorage:{getItem:k=>mem.get(k)??null,setItem:(k,v)=>mem.set(k,v)}};
-vm.runInNewContext(fs.readFileSync('web/city-life/career-store.js','utf8'),ctx);
+vm.runInNewContext(fs.readFileSync((process.argv[2] || 'web/city-life')+'/career-store.js','utf8'),ctx);
 const load=()=>ctx.window.LifeProfiles.load(v=>logs.push(v));
 const key='escape-city.life.profile.1';
 const a=load();

@@ -67,7 +67,7 @@ function testWorld(base, routes = false) {
     }
     // The hosted page references two Blob scripts. Their audited copies also ship with City Life.
     const localCopy = src.startsWith('https://') && ['holdings-pack-pump-2426.js', 'fuel-experience.js'].includes(file);
-    let source = read(localCopy ? 'city-life/' + file : file);
+    let source = read(localCopy ? 'city-life/' + file : src.split('?')[0]);
     // Allow the route fixtures to inspect station itineraries only inside this VM.
     if (routes && (file === 'station.js' || file.startsWith('ecd-station-'))) {
       source = source.replace('return {near,clock,mesh', 'return {itinerary,pose,doorTime,near,clock,mesh');

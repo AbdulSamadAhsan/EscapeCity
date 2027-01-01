@@ -29,9 +29,10 @@ function sync(){
 function isCrazyGames(url){
  try {const name=new URL(url).hostname.toLowerCase();return name==='crazygames.com'||name.endsWith('.crazygames.com')||name==='crazygamesfiles.com'||name.endsWith('.crazygamesfiles.com')}catch{return false}
 }
-const portal=!!document.querySelector('meta[name="crazygames"]')||isCrazyGames(location.href)||isCrazyGames(document.referrer)||new URLSearchParams(location.search).get('useLocalSdk')==='true';
+const publisherPreview=!!document.querySelector('meta[name="ecd-publisher-preview"]');
+const portal=publisherPreview||!!document.querySelector('meta[name="crazygames"]')||isCrazyGames(location.href)||isCrazyGames(document.referrer)||new URLSearchParams(location.search).get('useLocalSdk')==='true';
 function connect(){
- if(!portal)return Promise.resolve();
+ if(!portal||publisherPreview)return Promise.resolve();
  return new Promise(resolve=>{
    // Standalone previews have no parent SDK handshake. Do not delay them.
    // Pin storage once the menu loads, even if a late SDK enables reporting.
