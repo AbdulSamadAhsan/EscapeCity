@@ -834,7 +834,7 @@ globalThis.DriftGoals=(()=>{
     finishes.set(color,palette);
     return palette;
   }
-  window.carArt = function carArt(c, model, x, y, width, yaw=0, time=0, boost=false, brake=false, damage=0, bodyType='car', paint, indicator=0, headlights=false) {
+  window.carArt = function carArt(c, model, x, y, width, yaw=0, time=0, boost=false, brake=false, damage=0, bodyType='car', paint, indicator=0, headlights=false, occupant=null) {
     if (!(width>0)) return;
     const n=bodyType==='bus'?9:bodyType==='van'?7:paints[model]?Number(model):0;
     const custom=typeof paint==='string'&&/^#[0-9a-f]{6}$/i.test(paint);
@@ -1022,6 +1022,22 @@ globalThis.DriftGoals=(()=>{
     p('#514b7a',[[-R+2,glassH,Z],[-R+10,glassH+2,Z],[R-8,glassH+2,Z],[R-2,glassH,Z],[56,B+8,17],[1,B+12,22]]);
     p('#847ba3',[[-R+2,glassH,Z],[-R+20,glassH+1,Z],[R-7,glassH+1,Z],[R-7,glassH-2,Z],[-R+26,glassH-2,Z]]);
     p('#ffacbd50',[[-R,glassH-3,Z],[-R+15,glassH-5,Z],[-42,B+2,14],[-64,B+2,14]]);
+    // Optional player-only seated silhouette, clipped by the existing rear
+    // window. Traffic, garage art and all existing call sites default to none.
+    if(occupant&&detail&&!truck){
+      const cabin=[[-R+1,glassH,Z],[-R+8,glassH+3,Z],[R-8,glassH+3,Z],[R-1,glassH,Z],[68,B,14],[-68,B,14]];
+      c.save();path(cabin);c.closePath();c.clip();
+      const cx=-R*.48,gh=glassH-B,head=B+gh*.63;
+      const suit=({Jade:'#345b55',Indigo:'#41486a',Coral:'#77564f'})[occupant]||'#3d4b5a';
+      p('#151e2b',[[cx-13,B+1,21],[cx-10,B+gh*.44,23],[cx+10,B+gh*.44,23],[cx+13,B+1,21]]);
+      p(suit,[[cx-11,B+2,21],[cx-8,B+gh*.40,23],[cx+8,B+gh*.40,23],[cx+11,B+2,21]]);
+      disc('#886b5a',cx,head-1,5.2,gh*.23,24);
+      disc('#28232a',cx,head+gh*.045,6.3,gh*.25,24);
+      disc('#a48270',cx-5.5,head-1,1.2,2.1,24);
+      disc('#a48270',cx+5.5,head-1,1.2,2.1,24);
+      l('#7c8a9b50',1,[cx-8,B+gh*.30,23],[cx+8,B+gh*.30,23]);
+      c.restore();
+    }
     each(()=>{
       p('#0a1024',[[24,B+1,14],[26,B+12,19],[39,B+14,20],[44,B+2,14]]);
       p(hi,[[R+3,H-6,Z],[R+8,H-10,Z],[84,lift,8],[74,lift+3,11]]);
