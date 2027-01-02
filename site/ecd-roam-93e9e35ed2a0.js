@@ -3285,6 +3285,12 @@ class StreetBatch{
   if(v.fleetType==='motorcycle')return this.motorOfficer(v);
   const blink=v.indicator||0,braking=!!v.braking||v.speed<.5;
   const damage=Math.min(3,Math.floor(v.cosmeticDamage||0)),type=v.bodyType||'car';
+  // Preview: only the seated player's own car in the existing orbit camera.
+  // No actor transforms, collision bounds, driving state or traffic meshes change.
+  const previewCabin=!!(v.roam&&v.orbitMode&&v.seated&&type==='car'&&Number.isInteger(v.car)&&v.car>=0&&v.car<5);
+  const cabinPose=previewCabin?Math.round(Math.max(-1,Math.min(1,Number(v.steer)||0))*2):0;
+  const cabinSuit=previewCabin?(['Jade','Indigo','Coral'].includes(v.world?.driver)?v.world.driver:'Classic'):'';
+  const cabinKey=previewCabin?':preview-cabin:'+cabinSuit+':'+cabinPose:'';
   if(v.towTruck)return this.mesh('recovery-truck:'+!!v.flash+':'+(v.doorOpen||0),(box)=>{
    box(0,.15,0,2.12,.48,5.5,0x242e38);box(0,.7,1.45,2.03,1.46,2.25,0xe7ae39);
    box(0,1.55,2.57,1.63,.45,.06,0x24394d);box(0,.74,-.64,2.2,.19,3.35,0x6d7e86);
@@ -3300,7 +3306,7 @@ class StreetBatch{
    if(v.doorOpen)box(v.doorOpen*1.48,.65,.76,1,1.06,.14,0xe7ae39);
   });
   const door=v.serviceDoor?3:v.car!==4&&v.driver&&v.driver!=='in'?Math.round((v.door||0)*3)*(v.side||1):0;
-  return this.mesh('car'+v.car+mark+':'+braking+':'+(v.flash||0)+':'+!!v.pulse+':'+(v.doorOpen||0)+':'+blink+':'+type+':'+damage+':'+door+':'+(v.paint??'stock')+(v.fleetType||''),(box,face)=>{
+  return this.mesh('car'+v.car+mark+':'+braking+':'+(v.flash||0)+':'+!!v.pulse+':'+(v.doorOpen||0)+':'+blink+':'+type+':'+damage+':'+door+':'+(v.paint??'stock')+(v.fleetType||'')+cabinKey,(box,face)=>{
    if(type==='van'||type==='bus'){
     const bus=type==='bus',length=bus?7.4:5.2,width=bus?2.3:2.1,height=bus?2.72:2.1;
     const custom=globalThis.Trips?.colors?.[v.paint];
@@ -3356,7 +3362,59 @@ class StreetBatch{
    box(0,.018,0,2.12,.01,4.36,0x21182e);
    box(0,.19,0,1.9,.27,4.18,0x18172b);
    box(0,.38,0,1.96,.46,4.15,paint,.94);
-   box(0,.84,-.23,1.83,top-.84,2.7,glass,.66,-.09);
+   if(!previewCabin)box(0,.84,-.23,1.83,top-.84,2.7,glass,.66,-.09);
+   else{
+    // Window openings retain the exact original roof and cabin silhouette.
+    // Opaque trim strips are used rather than alpha blending or a second draw pass.
+    const l=.915,z0=-1.58,z1=1.12,lt=l*.66,t0=-.32-1.35*.66,t1=-.32+1.35*.66;
+    const A=[-l,.84,z0],B=[l,.84,z0],C=[l,.84,z1],D=[-l,.84,z1];
+    const E=[-lt,top,t0],F=[lt,top,t0],G=[lt,top,t1],H=[-lt,top,t1];
+    function frame(bl,br,tr,tl){
+     const point=(u,t)=>bl.map((p,i)=>(p+(br[i]-p)*u)*(1-t)+(tl[i]+(tr[i]-tl[i])*u)*t);
+     const strip=(a,b,c,d,col)=>face(point(a,b),point(c,b),point(c,d),point(a,d),col);
+     strip(0,0,1,.11,glass);strip(0,.91,1,1,glass);
+     strip(0,.11,.12,.91,paint);strip(.88,.11,1,.91,paint);
+    }
+    frame(A,B,F,E);frame(C,D,H,G);frame(A,D,H,E);frame(B,C,G,F);
+    // Compact faceted seated avatar. Geometry is cached with the car mesh
+    // and five steering poses, not rebuilt each frame.
+    const seat=-.37,skin=0xd19a76,hair=0x30251f,shirt=({Jade:0x277d65,Indigo:0x4d568f,Coral:0xa25d52})[cabinSuit]||0x465769;
+    function limb(a,b,r,col,taper=1,depth=1){
+     const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],len=Math.hypot(dx,dy,dz);
+     if(len<.001)return;
+     const u=[dx/len,dy/len,dz/len],ref=Math.abs(u[1])>.9?[0,0,1]:[0,1,0];
+     const v=[u[1]*ref[2]-u[2]*ref[1],u[2]*ref[0]-u[0]*ref[2],u[0]*ref[1]-u[1]*ref[0]];
+     const vl=Math.hypot(...v);for(let i=0;i<3;i++)v[i]/=vl;
+     const w=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
+     const ring=(p,i,k)=>p.map((x,j)=>x+r*k*(v[j]*Math.cos(i*Math.PI/4)+w[j]*Math.sin(i*Math.PI/4)*depth));
+     for(let i=0;i<8;i++)face(ring(a,i,1),ring(a,i+1,1),ring(b,i+1,taper),ring(b,i,taper),col,.83+.15*Math.sin(i*Math.PI/4+.6));
+    }
+    const shoulder=top-.22,head=top-.14;
+    box(seat,.84,-.57,.32,Math.max(.07,top-.91),.17,0x222934);
+    box(.37,.84,-.57,.32,Math.max(.07,top-.91),.17,0x222934);
+    limb([seat,.84,-.29],[seat,shoulder,-.29],.12,shirt,1.15,.78);
+    limb([seat,shoulder-.01,-.29],[seat,head-.048,-.24],.044,skin,.85);
+    limb([seat,head-.045,-.24],[seat,head+.012,-.24],.052,skin,1.45,.95);
+    limb([seat,head+.012,-.24],[seat,head+.063,-.24],.075,skin,.92,1.08);
+    limb([seat,head+.055,-.25],[seat,top-.033,-.25],.075,hair,.62,1.08);
+    box(seat,head+.002,-.155,.026,.032,.025,skin);
+    for(const side of [-1,1])box(seat+side*.03,head+.036,-.162,.018,.012,.01,0x312a26);
+    // Wheel and both bent arms share the same read-only steering pose.
+    const wheelY=shoulder-.035,wheelZ=.53,wr=.125,turn=cabinPose*.32;
+    for(let i=0;i<12;i++){
+     const p=j=>[seat+wr*Math.cos(j*Math.PI/6),wheelY+wr*Math.sin(j*Math.PI/6),wheelZ];
+     limb(p(i),p(i+1),.016,0x20242c);
+    }
+    box(seat,wheelY-.033,wheelZ,.085,.066,.045,0x333a43);
+    for(const side of [-1,1]){
+     const angle=side<0?Math.PI+turn:turn;
+     const hand=[seat+wr*Math.cos(angle),wheelY+wr*Math.sin(angle),wheelZ];
+     const elbow=[seat+side*.145,shoulder-.075,.085];
+     limb([seat+side*.105,shoulder,-.26],elbow,.044,shirt,.88);
+     limb(elbow,hand,.036,skin,.76);
+     box(hand[0],hand[1]-.022,hand[2],.047,.044,.045,skin);
+    }
+   }
    box(0,top,-.32,1.31,.072,1.85,paint,.92);
    box(0,.4,-2.09,.47,.16,.02,0xfbf1db);
    box(0,.63,-2.05,1.76,.13,.055,0x350f2c);
