@@ -80,8 +80,8 @@
 <script src="city-life/launcher.js" defer></script>
 <style id="realism-preview-ui">
 /* Preview-only paint changes. Keep existing geometry, hit regions and event handlers. */
-#race .glass,#race .square,#race .pedal,#race .steer,#race #power{background:#101923e8;border:1px solid #91a9ba88;border-radius:12px;box-shadow:none;backdrop-filter:none;text-shadow:0 1px 2px #000}
-#race .pedal,#race .steer,#race #power{color:#fff}
+#race .glass,#race .square:not([aria-pressed=true]):not(.active):not(.held),#race .pedal:not(.held),#race .steer:not(.held),#race #power:not(.ready){background:#101923e8;border:1px solid #91a9ba88;border-radius:12px;box-shadow:none;backdrop-filter:none;text-shadow:0 1px 2px #000}
+#race .pedal,#race .steer,#race #power:not(.ready){color:#fff}
 #race #gas{border-color:#65c9a2}
 #race #brake{border-color:#e38a81}
 #race #kmh{font-variant-numeric:tabular-nums}
@@ -96,7 +96,7 @@
 #race #gear.reverse b{color:var(--gold,#ffcf1c)}
 #race #gear .expandGear{background:#ffffff12;border-left:1px solid #bacad333}
 #race #ranges button{border:1px solid #8797a5;border-radius:7px;background:#202b35;color:#f5f7fa}
-#race #ranges button[aria-pressed=true],#race #ranges button.active{background:#d5e5dc;color:#12291e}
+#race #ranges button[aria-pressed=true],#race #ranges button.active{background:var(--lamp,#d5e5dc);color:#0b1322}
 #race #gear:active{border-color:#d9e8f0}
 </style>
 </head>
