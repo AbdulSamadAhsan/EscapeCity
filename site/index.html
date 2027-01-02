@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#130c29">
 <meta name="application-version" content="2.4.27">
 <meta name="description" content="Dodge traffic, jump ramps and reach the exit across five routes. An arcade driving game for keyboard and touch.">
-<title>Escape City Drift</title>
+<title>Escape City Drift – UI &amp; Realism Preview</title>
 <!-- PORTAL -->
 <link rel="icon" href="icon.svg">
 <link rel="preload" href="barlow-2489eb4eeace.woff2" as="font" type="font/woff2" crossorigin>
@@ -78,6 +78,16 @@
 <script src="https://oorkgpe7vvrbkp97.public.blob.vercel-storage.com/escape-city-drift/source/v2.4.26/fuel-experience.js" defer></script>
 <script src="ecd-crazygames-ready-16204f8fe18c.js" defer></script>
 <script src="city-life/launcher.js" defer></script>
+<style id="realism-preview-ui">
+#race .glass,#race #gear,#race .square,#race .pedal,#race .steer,#race #power{background:#101923e8;border:1px solid #91a9ba88;border-radius:12px;box-shadow:none;backdrop-filter:none;text-shadow:0 1px 2px #000}
+#race .pedal,#race .steer,#race #power{color:#fff}
+#race #gas{border-color:#65c9a2}
+#race #brake{border-color:#e38a81}
+#race #kmh{font-variant-numeric:tabular-nums}
+#race button:focus-visible{outline:2px solid #70e0ff;outline-offset:2px}
+#race #dash .glass{color:#f4f8fb}
+#race #coach{box-shadow:none}
+</style>
 </head>
 <body data-build="20437" data-release="2.4.27">
 <main id="game" aria-label="Escape City Drift game">
