@@ -25,6 +25,20 @@ jobs:
         run: |
           npm install --prefix "$RUNNER_TEMP/realism-compare" --no-save playwright@1.56.1
           "$RUNNER_TEMP/realism-compare/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Prepare minimally bootable baseline (temporary checkout only)
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("original/site/ecd-game-mobile-horn-20440.js")
+          s = p.read_text()
+          old = " $('[data-go=fullscreen]').hidden=host.portal||!document.fullscreenEnabled;"
+          new = " const fullscreenButton=$('[data-go=fullscreen]');if(fullscreenButton)fullscreenButton.hidden=host.portal||!document.fullscreenEnabled;"
+          old_event = "document.addEventListener('fullscreenchange',()=>{$('[data-go=fullscreen]').innerHTML=icon(document.fullscreenElement?'shrink':'expand')});"
+          new_event = "document.addEventListener('fullscreenchange',()=>{const button=$('[data-go=fullscreen]');if(button)button.innerHTML=icon(document.fullscreenElement?'shrink':'expand')});"
+          assert s.count(old)==1 and s.count(old_event)==1, "Unexpected baseline source"
+          p.write_text(s.replace(old,new).replace(old_event,new_event))
+          print("Baseline has ONLY the missing fullscreen-control null guards applied; raw main is not a playable control.")
+          PY
       - name: Compare original and preview in the same environment
         env:
           QA_DIR: ${{ runner.temp }}/realism-compare
@@ -49,18 +63,20 @@ jobs:
             const rows=[];
             try {
               for(const {name,...options} of cases){
-                for(const [build,port] of [['original',8765],['preview',8766]]){
+                for(const [build,port] of [['baseline-guarded',8765],['preview',8766]]){
                   const context=await browser.newContext(options);
                   try {
-                    const page=await context.newPage(),errors=[];
+                    const page=await context.newPage(),errors=[],failedResources=[];
                     page.on('pageerror',e=>errors.push(e.message));
+                    page.on('requestfailed',r=>{if(r.resourceType()==='script'&&!r.url().includes('vercel.live'))failedResources.push(r.url()+': '+r.failure()?.errorText)});
+                    page.on('response',r=>{if(r.status()>=400&&r.request().resourceType()==='script'&&!r.url().includes('vercel.live'))failedResources.push(r.url()+': HTTP '+r.status())});
                     await page.route('https://vercel.live/**',r=>r.abort());
                     const start=Date.now();
                     const response=await page.goto('http://127.0.0.1:'+port+'/',{waitUntil:'load',timeout:45000});
                     assert.equal(response.status(),200);
                     const roam=page.locator('#home [data-go="roam"]');
                     await roam.waitFor({state:'visible',timeout:20000});
-                    await page.waitForFunction(()=>!document.querySelector('#home').inert);
+                    try { await page.waitForFunction(()=>!document.querySelector('#home').inert); } catch(e) { console.error(JSON.stringify({name,build,errors,failedResources,error:e.message})); await page.screenshot({path:process.env.QA_DIR+'/'+name+'-'+build+'-startup-failure.png'}).catch(()=>{}); throw e; }
                     const loadMs=Date.now()-start;
                     await (options.hasTouch?roam.tap():roam.click());
                     await page.locator('#race').waitFor({state:'visible',timeout:20000});
@@ -82,14 +98,15 @@ jobs:
                     await (options.hasTouch?gear.tap():gear.click());
                     await page.screenshot({path:process.env.QA_DIR+'/'+name+'-'+build+'.png'});
                     assert.deepEqual(errors,[]);
+                    assert.deepEqual(failedResources,[]);
                     const row={name,build,loadMs,animationFrameRates:samples,median:samples.slice().sort((a,b)=>a-b)[1]};
                     rows.push(row);console.log(JSON.stringify(row));
                   }finally{await context.close()}
                 }
               }
               for(const {name} of cases){
-                const a=rows.find(r=>r.name===name&&r.build==='original'),b=rows.find(r=>r.name===name&&r.build==='preview');
-                console.log(JSON.stringify({name,previewToOriginalFrameRate:b.median/a.median,loadDeltaMs:b.loadMs-a.loadMs}));
+                const a=rows.find(r=>r.name===name&&r.build==='baseline-guarded'),b=rows.find(r=>r.name===name&&r.build==='preview');
+                console.log(JSON.stringify({name,previewToGuardedBaselineFrameRate:b.median/a.median,loadDeltaMs:b.loadMs-a.loadMs}));
               }
             }finally{
               fs.writeFileSync(process.env.QA_DIR+'/results.json',JSON.stringify(rows,null,2));
