@@ -59,14 +59,6 @@
  @keyframes readPass{to{background-position:100% 0}}
 }
 </style><style>
-#betaInvite{position:absolute;right:var(--pad);bottom:calc(max(8vh,38px) + clamp(58px,5.6vw,94px));margin:0}
-#betaInvite button{box-sizing:border-box;width:clamp(185px,18vw,268px);min-height:48px;flex-direction:column;gap:3px;background:linear-gradient(120deg,#143754,#151536);border:1px solid #68eddf;border-left:4px solid #68eddf;border-radius:11px;padding:8px 4px;box-shadow:0 4px 14px #10062f60;font:700 clamp(14px,1.35vw,20px)/1.15 Chakra,sans-serif;color:#91fff0}
-#betaInvite small{font:600 clamp(11px,.94vw,14px)/1.15 Chakra,sans-serif;color:white}
-@media(max-aspect-ratio:4/5){#betaInvite{bottom:auto;top:calc(41% + 56px)}}
-@media(max-aspect-ratio:4/5) and (max-height:590px){#home #daily{top:35%}#betaInvite{top:calc(35% + 53px)}}
-@media(max-height:480px) and (orientation:landscape){#betaInvite{bottom:89px}}
-</style>
-<style>
 #raceLamp{position:absolute;top:calc(100% + 8px);right:0;display:flex;flex-direction:column;gap:1px;min-height:36px;min-width:36px;font:700 10px/1 Chakra,sans-serif;color:#fff}
 #raceLamp svg{height:48%;width:72%;pointer-events:none}
 #raceLamp[aria-pressed=true]{color:#15122b;background:#ffe066;border-color:#fff1a0}
@@ -97,16 +89,12 @@
    <button class="square" data-go="help" aria-label="How to play"><i data-icon="help"></i></button>
    <button class="square" data-go="settings" aria-label="Settings"><i data-icon="settings"></i></button>
    <button class="square" data-go="audio" aria-label="Sound"><i data-icon="speaker"></i></button>
-   <button class="square" data-go="fullscreen" aria-label="Full screen"><i data-icon="expand"></i></button>
   </div>
   <h1><img src="logo.svg" alt="Escape City"><span>Drift</span></h1>
   <button id="daily" data-go="daily" aria-label="Daily challenges">
    <svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"><path d="M9 5h14v8c0 11-14 11-14 0zM9 8H3q0 10 8 10m12-10h6q0 10-8 10m-5 3v6m-7 0h14"/><path fill="currentColor" stroke="none" d="m16 7 1.5 3 3.5.5-2.5 2.5.5 3.5-3-1.6-3 1.6.5-3.5-2.5-2.5 3.5-.5z"/></svg>
    <span>Daily challenges<b id="dailyCount">0 / 3</b></span>
   </button>
-  <form id="betaInvite" action="https://developer-portfolio-pi-sooty.vercel.app/#contact" target="_blank" rel="noopener noreferrer">
-   <button type="submit" aria-label="Become a Beta Tester" title="Request an invitation through the contact form in a new tab">Become a Beta Tester<small>Choose “Other inquiry” ↗</small></button>
-  </form>
   <div class="byline"><span class="studio">Samad Interactive</span><small class="release-label">2.4.27</small></div>
   <nav>
    <button class="primary start" data-go="start"><span><i data-icon="play"></i>Play</span><small><span>Dodge traffic. </span>Reach the exit.</small><b></b></button>
