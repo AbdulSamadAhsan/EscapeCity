@@ -1,0 +1,38 @@
+name: Package Escape City Drift v2.4.27 for HTML5 portals
+
+on:
+  push:
+    branches:
+      - release/portal-html5-2.4.27
+    paths:
+      - '.github/workflows/portal-export.yml'
+      - 'tools/export_html5_portal.py'
+      - 'site/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out unchanged game source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+
+      - name: Verify Python version
+        run: python3 --version
+
+      - name: Assemble portable HTML5 ZIP and validate assets
+        run: python3 tools/export_html5_portal.py
+
+      - name: Upload game ZIP and store listing
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Escape-City-Drift-v2.4.27-Portal-Upload-Kit
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14
