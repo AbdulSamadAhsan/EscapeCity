@@ -3,6 +3,7 @@ on:
   push:
     branches: [ui-realism-preview]
     paths:
+      - 'site/**'
       - '.github/workflows/ui-realism-baseline.yml'
   workflow_dispatch:
 permissions:
