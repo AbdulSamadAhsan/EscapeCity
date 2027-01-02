@@ -3401,9 +3401,17 @@ class StreetBatch{
     for(const side of [-1,1])box(seat+side*.03,head+.036,-.162,.018,.012,.01,0x312a26);
     // Wheel and both bent arms share the same read-only steering pose.
     const wheelY=shoulder-.035,wheelZ=.53,wr=.125,turn=cabinPose*.32;
-    for(let i=0;i<12;i++){
-     const p=j=>[seat+wr*Math.cos(j*Math.PI/6),wheelY+wr*Math.sin(j*Math.PI/6),wheelZ];
-     limb(p(i),p(i+1),.016,0x20242c);
+    // Continuous shared rim, with fewer faces than overlapping tubes.
+    const rim=Array.from({length:12},(_,i)=>Array.from({length:4},(_,j)=>{
+     const a=i*Math.PI/6+turn,b=j*Math.PI/2+Math.PI/4,r=wr+.016*Math.cos(b);
+     return [seat+r*Math.cos(a),wheelY+r*Math.sin(a),wheelZ+.016*Math.sin(b)];
+    }));
+    for(let i=0;i<12;i++)for(let j=0;j<4;j++)
+     face(rim[i][j],rim[(i+1)%12][j],rim[(i+1)%12][(j+1)%4],rim[i][(j+1)%4],0x20242c,[.92,.78,.68,.84][j]);
+    // Spokes rotate with the same read-only steering pose as the hands.
+    for(const a of [turn,Math.PI+turn,-Math.PI/2+turn]){
+     const point=(r,b)=>[seat+r*Math.cos(a+b),wheelY+r*Math.sin(a+b),wheelZ];
+     face(point(.025,-.35),point(wr-.012,-.10),point(wr-.012,.10),point(.025,.35),0x333a43);
     }
     box(seat,wheelY-.033,wheelZ,.085,.066,.045,0x333a43);
     for(const side of [-1,1]){
