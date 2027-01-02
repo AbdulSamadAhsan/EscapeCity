@@ -1,0 +1,127 @@
+name: UI realism browser QA
+on:
+  push:
+    branches: [ui-realism-preview]
+    paths:
+      - 'site/**'
+      - 'QA/**'
+      - '.github/workflows/ui-realism-browser.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ui-realism-browser-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  smoke:
+    if: github.ref == 'refs/heads/ui-realism-preview'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run preview integrity and simulation tests
+        run: node QA/preview-realism.cjs
+      - name: Install temporary browser test dependencies
+        run: |
+          npm install --prefix "$RUNNER_TEMP/preview-qa" --no-save playwright@1.56.1
+          "$RUNNER_TEMP/preview-qa/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Test desktop and touch-emulated driving in Chromium
+        env:
+          QA_DIR: ${{ runner.temp }}/preview-qa
+        run: |
+          mkdir -p "$QA_DIR/evidence"
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory site > "$QA_DIR/server.log" 2>&1 &
+          for i in {1..30}; do curl -fsS http://127.0.0.1:8765/ >/dev/null && break; sleep 1; done
+          cat > "$QA_DIR/test.cjs" <<'NODE'
+          const { chromium } = require('playwright');
+          const assert = require('node:assert/strict');
+          const path = require('node:path');
+          const cases = [
+            { name:'desktop', viewport:{width:1280,height:720}, hasTouch:false },
+            { name:'mobile-landscape', viewport:{width:844,height:390}, hasTouch:true, isMobile:true, deviceScaleFactor:2 },
+            { name:'mobile-portrait', viewport:{width:390,height:844}, hasTouch:true, isMobile:true, deviceScaleFactor:2 }
+          ];
+          (async()=>{
+            const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+            let failures=0;
+            for (const {name,...options} of cases) {
+              const context=await browser.newContext(options);
+              const page=await context.newPage();
+              const errors=[], failedResources=[];
+              page.on('pageerror',e=>errors.push(e.message));
+              page.on('requestfailed',r=>{if(r.resourceType()==='script'&&!r.url().includes('vercel.live'))failedResources.push(r.url()+': '+r.failure()?.errorText)});
+              page.on('response',r=>{if(r.status()>=400&&r.request().resourceType()==='script'&&!r.url().includes('vercel.live'))failedResources.push(r.url()+': HTTP '+r.status())});
+              await page.route('https://vercel.live/**',r=>r.abort());
+              const shot=tag=>page.screenshot({path:path.join(__dirname,'evidence',name+'-'+tag+'.png')});
+              const press=async locator=>options.hasTouch?locator.tap():locator.click();
+              try {
+                const start=Date.now();
+                const response=await page.goto('http://127.0.0.1:8765/',{waitUntil:'load',timeout:45000});
+                assert.equal(response.status(),200);
+                assert.match(await page.title(),/UI & Realism Preview/);
+                const roam=page.locator('#home [data-go="roam"]');
+                await roam.waitFor({state:'visible',timeout:20000});
+                await page.waitForFunction(()=>!document.querySelector('#home').inert);
+                const loadMs=Date.now()-start;
+                await shot('menu');
+                await press(roam);
+                await page.locator('#race').waitFor({state:'visible',timeout:20000});
+                const canvas=page.locator('#street');
+                await canvas.waitFor({state:'visible'});
+                const box=await canvas.boundingBox();
+                assert(box&&box.width>0&&box.height>0,'Missing driving canvas');
+                const gear=page.locator('#gear');
+                await gear.waitFor({state:'visible'});
+                await shot('driving');
+                const rect=await gear.boundingBox();
+                assert(rect&&rect.width>0&&rect.height>0,'Gear control not rendered');
+                await press(gear);
+                await shot('gear');
+                // Check an actual keyboard or touch input and the animation loop; this
+                // does not claim physical-device input, GPU performance or visual quality.
+                if(options.hasTouch){
+                  const right=page.locator('#race [data-go="right"]');
+                  if(await right.isVisible())await right.tap();
+                  else{
+                    const wheel=page.locator('#rim');
+                    if(await wheel.isVisible())await wheel.tap();
+                    else if(await page.locator('#slider').isVisible())await page.locator('#slider').tap();
+                    else throw Error('No visible touch steering control');
+                  }
+                }else{
+                  await page.keyboard.down('ArrowRight');
+                  await page.waitForTimeout(350);
+                  await page.keyboard.up('ArrowRight');
+                }
+                const frames=await page.evaluate(()=>new Promise(resolve=>{
+                  let count=0,start=performance.now();
+                  function tick(now){count++;if(now-start>=1000)resolve(count);else requestAnimationFrame(tick)}
+                  requestAnimationFrame(tick);
+                }));
+                assert(frames>0,'Animation loop did not advance');
+                assert.deepEqual(errors,[],'Uncaught browser errors');
+                assert.deepEqual(failedResources,[],'Required scripts failed to load');
+                console.log(JSON.stringify({name,status:'PASS',loadMs,animationFramesInOneSecond:frames,canvas:box,gear:rect}));
+                await shot('after-input');
+              }catch(e){
+                failures++;
+                console.error(JSON.stringify({name,status:'FAIL',error:e.message,errors,failedResources}));
+                await shot('failure').catch(()=>{});
+              }finally{await context.close()}
+            }
+            await browser.close();
+            if(failures)process.exitCode=1;
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          NODE
+          node "$QA_DIR/test.cjs"
+      - name: Retain QA evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: preview-browser-evidence
+          path: ${{ runner.temp }}/preview-qa/evidence
+          if-no-files-found: ignore
+          retention-days: 7
