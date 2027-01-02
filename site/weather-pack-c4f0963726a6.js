@@ -238,12 +238,33 @@ globalThis.Cockpit=(()=>{
   c.fillStyle='#080e20';c.beginPath();c.ellipse(0,0,r*.87,r*.77,0,0,Math.PI*2);c.fill();
   c.textAlign='center';c.fillStyle='#c4ffff';c.font='bold '+Math.round(r*.25)+'px Barlow,sans-serif';
   c.fillText(Math.round(g.speed*3.6)+' km/h',0,-r*.42);
-  c.rotate(g.steer*.8);
+  const wheelAngle=g.steer*.8;
+  c.rotate(wheelAngle);
   c.strokeStyle='#070a15';c.lineWidth=r*.19;c.beginPath();c.arc(0,0,r,0,Math.PI*2);c.stroke();
   c.strokeStyle='#404863';c.lineWidth=r*.09;c.stroke();
   c.fillStyle='#f5b739';c.fillRect(-r*.04,-r*1.09,r*.08,r*.18);
   c.fillStyle='#191e30';c.fillRect(-r,-r*.06,2*r,r*.16);
   c.beginPath();c.arc(0,0,r*.3,0,Math.PI*2);c.fill();
+  // Visual only: grip coordinates follow the existing wheel angle, while
+  // sleeves stay anchored to the seated driver's shoulders. No input hooks.
+  c.rotate(-wheelAngle);
+  const suit=({Jade:'#277d65',Indigo:'#4d568f',Coral:'#a25d52'})[g.world?.driver]||'#465769';
+  c.lineCap='round';c.lineJoin='round';
+  for(const side of [-1,1]){
+   const grip=-Math.PI/2+side*.87+wheelAngle;
+   const hx=Math.cos(grip)*r*.98,hy=Math.sin(grip)*r*.98;
+   const ex=side*r*.92,ey=r*.14,wx=ex+(hx-ex)*.75,wy=ey+(hy-ey)*.75;
+   c.beginPath();c.moveTo(side*r*1.16,r*.67);c.quadraticCurveTo(ex,ey,wx,wy);
+   c.strokeStyle='#202a35';c.lineWidth=r*.24;c.stroke();
+   c.strokeStyle=suit;c.lineWidth=r*.19;c.stroke();
+   c.beginPath();c.moveTo(wx,wy);c.lineTo(hx,hy);
+   c.strokeStyle='#936549';c.lineWidth=r*.155;c.stroke();
+   c.strokeStyle='#d19a76';c.lineWidth=r*.115;c.stroke();
+   c.save();c.translate(hx,hy);c.rotate(grip+Math.PI/2);
+   c.beginPath();c.ellipse(0,0,r*.105,r*.071,0,0,Math.PI*2);
+   c.fillStyle='#d9a482';c.fill();c.strokeStyle='#946347';c.lineWidth=r*.018;c.stroke();
+   c.restore();
+  }
   c.restore();
  }
  return {draw};
