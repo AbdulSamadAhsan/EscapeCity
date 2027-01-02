@@ -25,7 +25,7 @@ for(const n of actual){
    if(restored.includes(after))restored=restored.replace(after,before);
   }
   assert.equal(createHash('sha1').update(restored).digest('hex'),original[n],'Unexpected core JS change outside optional fullscreen guards');
- }elseif(!changed.has(n)&&n!=='api/room.mjs')assert.equal(digest,original[n],'Unexpected change '+n);
+ }else if(!changed.has(n)&&n!=='api/room.mjs')assert.equal(digest,original[n],'Unexpected change '+n);
  if(digest===original[n])identical++;
 }
 for(const n of changed)if(n.endsWith('.js'))new vm.Script(read(n),{filename:n});
