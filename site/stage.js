@@ -472,7 +472,8 @@ class Stage{
   const damage=Math.max(0,Math.min(3,g.cosmeticDamage||0));
   const damageState=damage>=2.2?3:damage>=1.2?2:damage>=.2?1:0;
   const paint=globalThis.Trips?.colors?.[g.paint];
-  const driverKey=[g.car,g.bodyType||'car',damageState,paint,g.headlights].join(':');
+  const occupant=g.seated?g.world?.driver||'Classic':null;
+  const driverKey=[g.car,g.bodyType||'car',damageState,paint,g.headlights,occupant].join(':');
   c.save();c.translate(x,y+u*(bounce-pitch*.24)*bodyMotion);
   c.rotate(Math.max(-.07,Math.min(.07,motion.roll||0))*bodyMotion+(g.air?g.steer*.035*lift:0));
   c.scale(1+.035*lift,1+.07*lift+pitch*bodyMotion);
@@ -482,12 +483,12 @@ class Stage{
    if(g.indicator?!this.litDriver||this.litSide!==g.indicator:!this.driver){
     const sprite=g.indicator&&this.litDriver||document.createElement('canvas');
     sprite.width=640;sprite.height=560;
-    carArt(sprite.getContext('2d'),g.car,320,480,480,0,0,false,false,damageState,g.bodyType,paint,g.indicator,g.headlights);
+    carArt(sprite.getContext('2d'),g.car,320,480,480,0,0,false,false,damageState,g.bodyType,paint,g.indicator,g.headlights,occupant);
     if(g.indicator){this.litDriver=sprite;this.litSide=g.indicator}
     else this.driver=sprite;
    }
    c.drawImage(g.indicator?this.litDriver:this.driver,-u*2/3,-u,4*u/3,7*u/6);
-  }else carArt(c,g.car,0,0,u,g.steer*.94,g.t,nitro,!g.air&&braking,damage,g.bodyType,paint,g.indicator,g.headlights);
+  }else carArt(c,g.car,0,0,u,g.steer*.94,g.t,nitro,!g.air&&braking,damage,g.bodyType,paint,g.indicator,g.headlights,occupant);
   if(g.indicator&&g.settings?.quality!=='low'&&g.settings?.effects!==false&&(g.settings?.rain||g.settings?.timeOfDay==='night'||g.darkness>.5)){
    c.fillStyle='#ff981138';
    for(let side=-1;side<=1;side+=2)if(g.indicator===2||g.indicator===side){
