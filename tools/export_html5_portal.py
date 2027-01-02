@@ -137,8 +137,8 @@ def build():
             raise ValueError('Missing/bad resources: ' + json.dumps({'remote_scripts': remote, 'missing': unresolved})[:5000])
         css_missing = []
         for sheet in staging.rglob('*.css'):
-            for match in re.finditer(r'url\\(\\s*([^)]+?)\\s*\\)', sheet.read_text(encoding='utf-8')):
-                value = match.group(1).strip(' \\t\\r\\n\\\"\\'')
+            for match in re.finditer(r'url[(]([^)]*)[)]', sheet.read_text(encoding='utf-8')):
+                value = match.group(1).strip().strip('"').strip("'")
                 if not value or value.startswith(('data:', 'blob:', 'http:', 'https:', '#')):
                     continue
                 target = (sheet.parent / unquote(urlsplit(value).path)).resolve()
