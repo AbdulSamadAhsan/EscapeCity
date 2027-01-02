@@ -79,13 +79,8 @@
 <script src="ecd-crazygames-ready-16204f8fe18c.js" defer></script>
 <script src="city-life/launcher.js" defer></script>
 <style id="realism-preview-ui">
-#race #gear{background:linear-gradient(110deg,#29343d,#10171e 48%,#303b45);border:1px solid #a4b2bc;border-radius:14px;box-shadow:inset 0 1px 2px #ffffff40,0 3px 8px #0005}
-#race #gear b{color:#9fffc4;font-weight:800;text-shadow:0 0 5px #3dbb78}
-#race #ranges button{border:1px solid #8797a5;border-radius:7px;background:#202b35;color:#f5f7fa}
-#race #ranges button[aria-pressed=true],#race #ranges button.active{background:#d5e5dc;color:#12291e}
-@media(prefers-reduced-motion:no-preference){#race #gear{transition:filter .12s}#race #gear:active{filter:brightness(1.25)}}
-
-#race .glass,#race #gear,#race .square,#race .pedal,#race .steer,#race #power{background:#101923e8;border:1px solid #91a9ba88;border-radius:12px;box-shadow:none;backdrop-filter:none;text-shadow:0 1px 2px #000}
+/* Preview-only paint changes. Keep existing geometry, hit regions and event handlers. */
+#race .glass,#race .square,#race .pedal,#race .steer,#race #power{background:#101923e8;border:1px solid #91a9ba88;border-radius:12px;box-shadow:none;backdrop-filter:none;text-shadow:0 1px 2px #000}
 #race .pedal,#race .steer,#race #power{color:#fff}
 #race #gas{border-color:#65c9a2}
 #race #brake{border-color:#e38a81}
@@ -93,6 +88,16 @@
 #race button:focus-visible{outline:2px solid #70e0ff;outline-offset:2px}
 #race #dash .glass{color:#f4f8fb}
 #race #coach{box-shadow:none}
+/* Gear selector is intentionally separate from the generic control skin.
+   The existing live gear label, indicator, rev meter and expand hit region stay intact. */
+#race #gear{background:linear-gradient(110deg,#37424b,#10171e 48%,#303b45);border:1px solid #a4b2bc;border-radius:12px;box-shadow:inset 0 1px 1px #ffffff30;backdrop-filter:none}
+#race #gear b{color:var(--lamp,#9fffc4);font-weight:800;font-variant-numeric:tabular-nums}
+#race #gear.reverse{border-color:var(--gold,#ffcf1c)}
+#race #gear.reverse b{color:var(--gold,#ffcf1c)}
+#race #gear .expandGear{background:#ffffff12;border-left:1px solid #bacad333}
+#race #ranges button{border:1px solid #8797a5;border-radius:7px;background:#202b35;color:#f5f7fa}
+#race #ranges button[aria-pressed=true],#race #ranges button.active{background:#d5e5dc;color:#12291e}
+#race #gear:active{border-color:#d9e8f0}
 </style>
 </head>
 <body data-build="20437" data-release="2.4.27">
