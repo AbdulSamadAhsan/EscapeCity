@@ -1,0 +1,110 @@
+name: UI realism baseline performance
+on:
+  push:
+    branches: [ui-realism-preview]
+    paths:
+      - '.github/workflows/ui-realism-baseline.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    if: github.ref == 'refs/heads/ui-realism-preview'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: 9352292df03094559a2f9721e17ea6cb0e6f7df0
+          path: original
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install temporary Chromium
+        run: |
+          npm install --prefix "$RUNNER_TEMP/realism-compare" --no-save playwright@1.56.1
+          "$RUNNER_TEMP/realism-compare/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Compare original and preview in the same environment
+        env:
+          QA_DIR: ${{ runner.temp }}/realism-compare
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory original/site > "$QA_DIR/original.log" 2>&1 &
+          python3 -m http.server 8766 --bind 127.0.0.1 --directory site > "$QA_DIR/preview.log" 2>&1 &
+          for port in 8765 8766; do
+            for i in {1..30}; do curl -fsS "http://127.0.0.1:$port/" >/dev/null && break; sleep 1; done
+            curl -fsS "http://127.0.0.1:$port/" >/dev/null
+          done
+          cat > "$QA_DIR/compare.cjs" <<'NODE'
+          const {chromium}=require('playwright');
+          const assert=require('node:assert/strict');
+          const fs=require('node:fs');
+          const cases=[
+            {name:'desktop',viewport:{width:1280,height:720}},
+            {name:'mobile-landscape',viewport:{width:844,height:390},hasTouch:true,isMobile:true,deviceScaleFactor:2},
+            {name:'mobile-portrait',viewport:{width:390,height:844},hasTouch:true,isMobile:true,deviceScaleFactor:2}
+          ];
+          (async()=>{
+            const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+            const rows=[];
+            try {
+              for(const {name,...options} of cases){
+                for(const [build,port] of [['original',8765],['preview',8766]]){
+                  const context=await browser.newContext(options);
+                  try {
+                    const page=await context.newPage(),errors=[];
+                    page.on('pageerror',e=>errors.push(e.message));
+                    await page.route('https://vercel.live/**',r=>r.abort());
+                    const start=Date.now();
+                    const response=await page.goto('http://127.0.0.1:'+port+'/',{waitUntil:'load',timeout:45000});
+                    assert.equal(response.status(),200);
+                    const roam=page.locator('#home [data-go="roam"]');
+                    await roam.waitFor({state:'visible',timeout:20000});
+                    await page.waitForFunction(()=>!document.querySelector('#home').inert);
+                    const loadMs=Date.now()-start;
+                    await (options.hasTouch?roam.tap():roam.click());
+                    await page.locator('#race').waitFor({state:'visible',timeout:20000});
+                    await page.locator('#street').waitFor({state:'visible'});
+                    await page.waitForTimeout(1200);
+                    const samples=await page.evaluate(async()=>{
+                      const result=[];
+                      for(let n=0;n<3;n++){
+                        result.push(await new Promise(resolve=>{
+                          let count=0;const start=performance.now();
+                          function tick(now){count++;if(now-start>=1500)resolve(count*1000/(now-start));else requestAnimationFrame(tick)}
+                          requestAnimationFrame(tick);
+                        }));
+                      }
+                      return result;
+                    });
+                    const gear=page.locator('#gear');
+                    await gear.waitFor({state:'visible'});
+                    await (options.hasTouch?gear.tap():gear.click());
+                    await page.screenshot({path:process.env.QA_DIR+'/'+name+'-'+build+'.png'});
+                    assert.deepEqual(errors,[]);
+                    const row={name,build,loadMs,animationFrameRates:samples,median:samples.slice().sort((a,b)=>a-b)[1]};
+                    rows.push(row);console.log(JSON.stringify(row));
+                  }finally{await context.close()}
+                }
+              }
+              for(const {name} of cases){
+                const a=rows.find(r=>r.name===name&&r.build==='original'),b=rows.find(r=>r.name===name&&r.build==='preview');
+                console.log(JSON.stringify({name,previewToOriginalFrameRate:b.median/a.median,loadDeltaMs:b.loadMs-a.loadMs}));
+              }
+            }finally{
+              fs.writeFileSync(process.env.QA_DIR+'/results.json',JSON.stringify(rows,null,2));
+              await browser.close();
+            }
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          NODE
+          node "$QA_DIR/compare.cjs"
+      - name: Retain comparative evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: preview-baseline-comparison
+          path: |
+            ${{ runner.temp }}/realism-compare/results.json
+            ${{ runner.temp }}/realism-compare/*.png
+            ${{ runner.temp }}/realism-compare/*.log
+          retention-days: 7
