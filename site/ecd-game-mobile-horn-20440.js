@@ -1769,7 +1769,10 @@ road.addEventListener('contextrestored',()=>{view.resize(true);view.reset()});
 addEventListener('hostaudio',audio);
 addEventListener('pagehide',()=>{if(pump)finishPump();pause();if(save)bank()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(pump)finishPump();pause();if(save)bank()}});
-document.addEventListener('fullscreenchange',()=>{$('[data-go=fullscreen]').innerHTML=icon(document.fullscreenElement?'shrink':'expand')});
+const fullscreenButton=$('[data-go=fullscreen]');
+if(fullscreenButton)document.addEventListener('fullscreenchange',()=>{
+ fullscreenButton.innerHTML=icon(document.fullscreenElement?'shrink':'expand');
+});
 function frame(time){
  // Keep the next frame scheduled even when an optional effect fails.
  requestAnimationFrame(frame);
@@ -1826,7 +1829,7 @@ function frame(time){
  }else if(scene==='garage'&&time>=nextShowroom){showroom(time);nextShowroom=time+32}
 }
 async function boot(){
- $('[data-go=fullscreen]').hidden=host.portal||!document.fullscreenEnabled;
+ if(fullscreenButton)fullscreenButton.hidden=host.portal||!document.fullscreenEnabled;
  await host.ready;
  const previous=host.load();
  save={money:0,fineDue:0,owned:[0],car:0,cleared:0,best:[],record:0,mute:false,...previous};
