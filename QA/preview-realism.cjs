@@ -16,7 +16,16 @@ assert.equal(actual.filter(n=>n.endsWith('.zip')).length,8);
 let identical=0;
 for(const n of actual){
  const digest=createHash('sha1').update(fs.readFileSync(path.join(site,n))).digest('hex');
- if(!changed.has(n)&&n!=='api/room.mjs')assert.equal(digest,original[n],'Unexpected change '+n);
+ if(n==='ecd-game-mobile-horn-20440.js'){
+  const source=read(n);
+  new vm.Script(source,{filename:n});
+  const guards=[["document.addEventListener('fullscreenchange',()=>{$('[data-go=fullscreen]').innerHTML=icon(document.fullscreenElement?'shrink':'expand')});","document.addEventListener('fullscreenchange',()=>{const button=$('[data-go=fullscreen]');if(button)button.innerHTML=icon(document.fullscreenElement?'shrink':'expand')});"],[" $('[data-go=fullscreen]').hidden=host.portal||!document.fullscreenEnabled;"," const fullscreenButton=$('[data-go=fullscreen]');if(fullscreenButton)fullscreenButton.hidden=host.portal||!document.fullscreenEnabled;"]];
+  let restored=source;
+  for(const [before,after] of guards){
+   if(restored.includes(after))restored=restored.replace(after,before);
+  }
+  assert.equal(createHash('sha1').update(restored).digest('hex'),original[n],'Unexpected core JS change outside optional fullscreen guards');
+ }elseif(!changed.has(n)&&n!=='api/room.mjs')assert.equal(digest,original[n],'Unexpected change '+n);
  if(digest===original[n])identical++;
 }
 for(const n of changed)if(n.endsWith('.js'))new vm.Script(read(n),{filename:n});
