@@ -93,6 +93,13 @@ def build():
                 target.write_text(adjust_html(p.read_text(encoding='utf-8')), encoding='utf-8')
             else:
                 shutil.copyfile(p, target)
+        # In the hosted source the City Life stylesheet refers to .ttf fonts by
+        # local filename, while the original fonts are stored at the site root.
+        # Copy existing licensed font bytes; do not change CSS or game logic.
+        for font_name in ('barlow.ttf', 'chakra.ttf'):
+            career_font = staging / 'city-life' / font_name
+            if not career_font.is_file():
+                shutil.copyfile(staging / font_name, career_font)
         home = staging / 'index.html'
         raw = home.read_text(encoding='utf-8')
         if f'application-version" content="{VERSION}"' not in raw:
@@ -128,6 +135,17 @@ def build():
                     unresolved.append((str(html.relative_to(staging)), ref))
         if remote or unresolved:
             raise ValueError('Missing/bad resources: ' + json.dumps({'remote_scripts': remote, 'missing': unresolved})[:5000])
+        css_missing = []
+        for sheet in staging.rglob('*.css'):
+            for match in re.finditer(r'url\\(\\s*([^)]+?)\\s*\\)', sheet.read_text(encoding='utf-8')):
+                value = match.group(1).strip(' \\t\\r\\n\\\"\\'')
+                if not value or value.startswith(('data:', 'blob:', 'http:', 'https:', '#')):
+                    continue
+                target = (sheet.parent / unquote(urlsplit(value).path)).resolve()
+                if not target.is_relative_to(staging.resolve()) or not target.is_file():
+                    css_missing.append((str(sheet.relative_to(staging)), value))
+        if css_missing:
+            raise ValueError('Missing CSS assets: ' + json.dumps(css_missing[:25]))
         all_files = sorted(x for x in staging.rglob('*') if x.is_file())
         size = sum(x.stat().st_size for x in all_files)
         if not 1 <= len(all_files) <= 1000 or size > 250 * 1024 * 1024:
