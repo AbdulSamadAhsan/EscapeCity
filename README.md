@@ -1,5 +1,9 @@
 # Escape City Drift
 
+**Latest game version: 2.4.27**
+
+Production game: [Play Escape City Drift](https://escape-city-drift.vercel.app/). The current reviewed runtime is in `site/`; version 2.4.19 is retained as the legacy engine.
+
 ## Run the reviewed game
 
 Use Node.js 24 and a current browser. Start in the directory that contains this README. No dependency installation, API key or Vercel account is needed to play locally.
